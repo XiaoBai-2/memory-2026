@@ -53,6 +53,14 @@ const TYPE_MAX = 90;
 
 const STORAGE_KEY = "tw-pages:v1";
 
+/**
+ * 旧版模板曾把「填写提示」当成第十二问等题目的默认回答，旧页面又会把它存进
+ * localStorage 的 tw-pages:v1。新版换成彩蛋回信后，这条历史副本仍会冒充
+ * “用户改过的内容”把原文盖住（第 12 问最常见）。这里只清理旧版模板提示语，
+ * 用户自己写过的回答一律保留。
+ */
+const LEGACY_TEMPLATE_HINT = "这是模板自带的回答提示，正式填写时请把它换成你自己的话。";
+
 type PageCopy = { q: string; a: string; at?: string };
 type CopyStore = Record<string, PageCopy>;
 
@@ -68,6 +76,7 @@ function loadCopies(): CopyStore {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return {};
     const out: CopyStore = {};
+    let droppedLegacyHint = false;
     for (const [id, value] of Object.entries(parsed as Record<string, unknown>)) {
       if (!value || typeof value !== "object") continue;
       const record = value as Partial<PageCopy>;
@@ -76,8 +85,14 @@ function loadCopies(): CopyStore {
       const at = typeof record.at === "string" && !Number.isNaN(Date.parse(record.at))
         ? record.at
         : undefined;
+      if (a.trimStart().startsWith(LEGACY_TEMPLATE_HINT)) {
+        droppedLegacyHint = true;
+        continue;
+      }
       if (q.trim() || a.trim()) out[id] = { q, a, at };
     }
+    // 清掉这条历史提示后写回，避免它以后再次盖住彩蛋回信。
+    if (droppedLegacyHint) persistCopies(out);
     return out;
   } catch {
     return {};
