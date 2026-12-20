@@ -6,6 +6,9 @@ import tailwindcss from "@tailwindcss/vite";
 function normalizeBase(value: string | undefined): string {
   if (!value) return "/";
   let base = value.trim();
+  // 离线版导出的目录需要能放到任意子路径（例如 GitHub Pages 的项目页），
+  // 这时所有资源都要用相对路径，不能被补成 "/./"。
+  if (base === "." || base === "./") return "./";
   if (!base.startsWith("/")) base = `/${base}`;
   return base.endsWith("/") ? base : `${base}/`;
 }

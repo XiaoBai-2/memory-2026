@@ -160,7 +160,7 @@ function sanitizeDate(value) {
   const date = new Date(Date.UTC(year, entry - 1, day));
   if (
     date.getUTCFullYear() !== year ||
-    date.getUTCEntry() !== entry - 1 ||
+    date.getUTCMonth() !== entry - 1 ||
     date.getUTCDate() !== day
   ) {
     return undefined;
@@ -918,13 +918,11 @@ function runBuild() {
   buildState.queued = false;
   const startedAt = new Date().toISOString();
   console.log("");
-  console.log("[编辑台] 正在重新生成网页（npm run build）…");
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  const child = spawn(npm, ["run", "build"], {
+  console.log("[编辑台] 正在重新生成网页…");
+  const child = spawn(process.execPath, [path.join(ROOT, "scripts", "build.mjs")], {
     cwd: ROOT,
-    stdio: "inherit",
+    stdio: ["ignore", "inherit", "inherit"],
     windowsHide: true,
-    shell: process.platform === "win32",
   });
   let done = false;
   const finish = (ok, error) => {
@@ -1060,7 +1058,7 @@ function injectEditorChrome(html, active) {
   }
   const pageClass = `ed-page-${active || "home"}`;
   const nav = editorNavHtml(active);
-  const boot = `<script>window.__SITE_PORT__=${SITE_PORT};window.__STANDALONE__=${STANDALONE ? "true" : "false"};window.__EDITOR_SHARED__=${auth.required ? "true" : "false"};(function(){var a=document.querySelector('.ed-nav .ed-site');if(a){a.href=location.protocol+'//'+location.hostname+':'+window.__SITE_PORT__+'/';}var b=document.getElementById('ed-logout');if(b){b.addEventListener('click',function(){fetch('/api/logout',{method:'POST'}).finally(function(){location.replace('/unlock');});});}})();</script>`;
+  const boot = `<script>window.__SITE_PORT__=${SITE_PORT};window.__STANDALONE__=${STANDALONE ? "true" : "false"};window.__EDITOR_SHARED__=${auth.required ? "true" : "false"};window.__OFFLINE__=${process.env.MEMORY_OFFLINE === "1" ? "true" : "false"};(function(){var a=document.querySelector('.ed-nav .ed-site');if(a){a.href=location.protocol+'//'+location.hostname+':'+window.__SITE_PORT__+'/';}var b=document.getElementById('ed-logout');if(b){b.addEventListener('click',function(){fetch('/api/logout',{method:'POST'}).finally(function(){location.replace('/unlock');});});}})();</script>`;
   out = out.replace(/<body([^>]*)>/i, (match, attrs) => {
     let next = attrs;
     if (/class\s*=\s*"/i.test(next)) {
@@ -2085,7 +2083,7 @@ async function main() {
     if (STANDALONE) {
       console.log("  独立编辑台：内容只保存在这里，暂不生成、也不改动模板年度册；填好后用 sync-to-template.mjs 同步。");
     } else {
-      console.log(`  每次保存后会自动重新生成网页（npm run build），大约 20–40 秒。`);
+      console.log(`  保存或上传后会自动重新生成网页，一般需要几秒到十几秒。`);
     }
     console.log(`  改动前的台账备份在：${path.relative(ROOT, BACKUP_FILE)} / ${path.relative(ROOT, BOOK_BACKUP_FILE)} / ${path.relative(ROOT, QUESTIONS_BACKUP_FILE)}`);
     console.log("  按 Ctrl+C 停止。");

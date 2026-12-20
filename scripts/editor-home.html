@@ -87,9 +87,8 @@
     <main class="wrap">
       <header class="ed-head">
         <h1>编辑台</h1>
-        <p class="lede">
+        <p class="lede" id="home-lede">
           照片、视频、年度十二问的回答和歌单，都从这里填。每次保存后网页会在后台重新生成，刷新年度册就能看到。
-          手机和电脑连同一个 Wi-Fi，用同一个地址即可打开。
         </p>
       </header>
 
@@ -143,7 +142,7 @@
 
       <div class="dir-foot">
         <a class="btn small" href="/organize">整理照片（电脑端 · 排序 / 换封面）</a>
-        <span class="ed-hint">手机上传和填写用同一个地址：<strong id="lan-address"></strong></span>
+        <span class="ed-hint" id="home-hint">手机上传和填写用同一个地址：<strong id="lan-address"></strong></span>
       </div>
 
       <p class="foot-note">
@@ -269,6 +268,14 @@
       const topSite = document.querySelector(".ed-site");
       if (topSite) topSite.href = siteUrl;
       $("#lan-address").textContent = window.location.origin;
+      if (window.__OFFLINE__) {
+        $("#home-lede").textContent =
+          "照片、视频、年度十二问的回答和歌单，都从这里填。每次保存后网页会在后台自动更新，刷新年度册就能看到。内容和照片只保存在这台电脑，不需要联网。";
+        $("#home-hint").textContent =
+          "离线版 · 内容只保存在这台电脑。关闭启动器前，已保存的内容不会丢。";
+        $(".foot-note").textContent =
+          "保存后这里会显示「正在更新网页…」，等它变成「网页已更新」再刷新年度册。";
+      }
 
       refreshBuild();
       loadCounts();

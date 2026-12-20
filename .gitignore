@@ -9,3 +9,7 @@ dist/
 .gen/
 src/data/*.bak
 .dsh-vision-router/
+.offline/
+release/
+offline-build.json
+launcher/*.exe

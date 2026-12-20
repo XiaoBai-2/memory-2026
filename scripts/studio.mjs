@@ -28,12 +28,10 @@ if ((isSharedHost(HOST) || isSharedHost(PREVIEW_HOST)) && !ACCESS_CODE) {
 
 if (!existsSync(DIST_INDEX) || process.env.STUDIO_REBUILD === "1") {
   console.log("[启动] 还没有可预览的网页，先执行一次完整构建（约 20–40 秒）…");
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  const result = spawnSync(npm, ["run", "build"], {
+  const result = spawnSync(process.execPath, [path.join(HERE, "build.mjs")], {
     cwd: ROOT,
     env: process.env,
     stdio: "inherit",
-    shell: process.platform === "win32",
   });
   if (result.status !== 0) {
     console.error("[启动] 构建失败，先根据上面的报错修复，再重新启动。");
@@ -90,8 +88,18 @@ function launch(label, script) {
 process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 
+// 离线启动器通过 stdin 管道确认父进程还在。若启动器意外退出，管道关闭，这里会一并收掉两个服务。
+if (process.env.MEMORY_OFFLINE_HOST === "1") {
+  process.stdin.resume();
+  process.stdin.on("end", () => stop(0));
+  process.stdin.on("close", () => stop(0));
+}
+
 console.log(
   `[启动] 编辑台 http://localhost:${process.env.PHOTOS_PORT || 5180}/  ·  网页预览 http://localhost:${process.env.PHOTOS_SITE_PORT || 4180}/`,
 );
+if (process.env.MEMORY_OFFLINE === "1") {
+  console.log("[启动] 离线模式：只监听本机，不需要联网，也不会显示分享口令页。");
+}
 launch("编辑台", "photo-upload.mjs");
 launch("网页预览", "site-preview.mjs");

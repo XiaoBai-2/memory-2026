@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
+    "build": "node scripts/build.mjs",
     "preview": "vite preview",
     "studio": "node scripts/studio.mjs",
     "start": "node scripts/studio.mjs",
@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "photos:sync": "node scripts/sync-photos.mjs",
     "photos": "node scripts/photo-upload.mjs",
-    "editor": "node scripts/photo-upload.mjs"
+    "editor": "node scripts/photo-upload.mjs",
+    "offline:pack": "node scripts/offline-build.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

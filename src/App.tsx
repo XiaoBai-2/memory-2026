@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { TurntableProvider } from "@/audio/turntable";
 import HomePage from "@/pages/HomePage";
 import ProximityGate from "@/components/ProximityGate";
@@ -126,6 +126,10 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
+  // 离线版导出后可能放在任意子路径。hash 路由让页面地址始终停留在静态文件
+  // 所在目录，刷新、前进后退都不需要服务器配置重写规则。
+  const useHashRouter = import.meta.env.VITE_HASH_ROUTER === "1";
+  const Router = useHashRouter ? HashRouter : BrowserRouter;
   // 首页挂载后闲时把其余页面提前取好，点进去不再等分块加载出现空白
   useEffect(() => {
     const load = () => {
@@ -164,13 +168,13 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <TurntableProvider>
-        <BrowserRouter basename={appBasename}>
+        <Router basename={useHashRouter ? undefined : appBasename}>
           <LandscapeGate />
           <ProximityGate />
           <ScrollToTop />
           <AnimatedRoutes />
           <GlobalMusicSwitcher />
-        </BrowserRouter>
+        </Router>
       </TurntableProvider>
     </MotionConfig>
   );
