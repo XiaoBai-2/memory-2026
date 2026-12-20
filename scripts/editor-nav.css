@@ -1,0 +1,114 @@
+/* 编辑台统一顶栏：由服务端注入到每个编辑页，手机可横向滑动。
+   浅色极简（白底磨砂 + 思源黑体），不加载年度册站点的样式。 */
+
+@import url("/fonts/noto-sans-sc.css");
+
+:root { --ednav-h: 52px; }
+
+.ed-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--ednav-h);
+  padding: 0 24px;
+  overflow-x: auto;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-family: "Source Han Sans SC", "Noto Sans SC", "Source Han Sans CN", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.ed-nav::-webkit-scrollbar { display: none; }
+
+.ed-nav a {
+  flex: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  text-decoration: none;
+  color: #6e6e73;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border: 0;
+  border-radius: 980px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+.ed-nav a:hover { color: #1d1d1f; background: rgba(0, 0, 0, 0.04); }
+.ed-nav a.ed-active { color: #1d1d1f; font-weight: 600; }
+.ed-nav a.ed-active:hover { background: transparent; }
+.ed-nav a.ed-active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: #7d2a35;
+}
+.ed-nav a:focus-visible { outline: 2px solid #7d2a35; outline-offset: -3px; }
+
+.ed-nav a.ed-site {
+  margin-left: auto;
+  padding: 0 14px;
+  min-height: 32px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 980px;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 500;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.ed-nav a.ed-site:hover { background: #f5f5f7; border-color: rgba(0, 0, 0, 0.22); color: #1d1d1f; }
+.ed-nav a.ed-site:active { transform: scale(0.98); }
+
+.ed-nav .ed-logout {
+  flex: none;
+  min-height: 32px;
+  margin-left: 8px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 980px;
+  background: transparent;
+  color: #6e6e73;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ed-nav .ed-logout:hover { color: #7d2a35; background: rgba(125, 42, 53, 0.07); }
+.ed-nav .ed-logout:focus-visible { outline: 2px solid #7d2a35; outline-offset: -2px; }
+
+/* 旧照片上传页 / 整理页：让原来的 sticky 标题栏落在统一顶栏下面 */
+body.ed-page-photos .top { top: var(--ednav-h) !important; }
+/* 整理页自带整页布局，顶栏留在文档流里 */
+body.ed-page-organize .ed-nav { position: relative; }
+
+@media (max-width: 720px) {
+  :root { --ednav-h: 48px; }
+  .ed-nav { padding: 0 12px; gap: 0; }
+  .ed-nav a { padding: 0 10px; font-size: 13.5px; }
+  .ed-nav a.ed-active::after { left: 10px; right: 10px; bottom: 3px; }
+  .ed-nav a.ed-site {
+    position: sticky;
+    right: 0;
+    margin-left: auto;
+    padding: 0 12px;
+    min-height: 30px;
+    font-size: 12.5px;
+    background: #ffffff;
+    box-shadow: -10px 0 12px -8px rgba(0, 0, 0, 0.12);
+  }
+}

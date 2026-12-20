@@ -1,0 +1,419 @@
+{
+  "meta": {
+    "year": 2026,
+    "title": "2026 年度册",
+    "titleEn": "This is my Memory of 2026",
+    "subtitle": "八组东西：独白、原声、剧照、滋味、群像、放映、创作、拾光。把这一年从头看一遍。",
+    "issue": "VOL. 01",
+    "edition": "年度自问 · 十二问",
+    "coverPhotoId": "",
+    "coverCaption": "示例封面：换成你这一年最喜欢的一张照片。",
+    "colophon": "一年并不长，刚好够回答十二个问题。",
+    "yearLabel": "二〇二六"
+  },
+  "categories": {
+    "people": [
+      {
+        "id": "c-people-01",
+        "src": "/photos/p-01.jpg",
+        "alt": "人 · 2026 · 一个人站在窗前",
+        "caption": "天快黑的时候，屋里那个人还站着没动。",
+        "date": "2026-01-12",
+        "location": "家里",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-people-02",
+        "src": "/photos/p-02.jpg",
+        "alt": "人 · 2026 · 捧着一杯咖啡的手",
+        "caption": "杯子烫手，暖意却来得很慢。",
+        "date": "2026-02-03",
+        "location": "桌边",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "id": "c-people-03",
+        "src": "/photos/p-03.jpg",
+        "alt": "人 · 2026 · 镜子里的倒影",
+        "caption": "看久了，镜子里的人也有点陌生。",
+        "date": "2026-04-18",
+        "location": "房间",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-people-04",
+        "src": "/photos/p-04.jpg",
+        "alt": "人 · 2026 · 墙上的影子",
+        "caption": "光把影子拉得很长，像另一个人。",
+        "date": "2026-06-05",
+        "location": "走廊",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "id": "c-people-05",
+        "src": "/photos/p-05.jpg",
+        "alt": "人 · 2026 · 夜里伏案的人",
+        "caption": "屏幕亮着，屋子里只剩这一点光。",
+        "date": "2026-11-02",
+        "location": "书桌前",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      }
+    ],
+    "scenery": [
+      {
+        "id": "c-scenery-01",
+        "src": "/photos/s-01.jpg",
+        "alt": "景 · 2026 · 雨夜的街",
+        "caption": "路灯把雨照成一根根细线。",
+        "date": "2026-01-28",
+        "location": "街角",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-scenery-02",
+        "src": "/photos/s-02.jpg",
+        "alt": "景 · 2026 · 亮着一盏灯的角落",
+        "caption": "只开一盏灯，房间就小了一半，也暖了一半。",
+        "date": "2026-02-14",
+        "location": "家里",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-scenery-03",
+        "src": "/photos/s-03.jpg",
+        "alt": "景 · 2026 · 车窗外流动的暮色",
+        "caption": "车开得快，风景只能记住颜色。",
+        "date": "2026-03-22",
+        "location": "路上",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-scenery-04",
+        "src": "/photos/s-04.jpg",
+        "alt": "景 · 2026 · 暮色里的山脊",
+        "caption": "最后一点光落在山顶，很快就没了。",
+        "date": "2026-10-03",
+        "location": "山脚下",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-scenery-05",
+        "src": "/photos/s-05.jpg",
+        "alt": "景 · 2026 · 空着的放映厅",
+        "caption": "开场前五分钟，光还没落下来。",
+        "date": "2026-05-16",
+        "location": "放映厅",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "id": "c-scenery-06",
+        "src": "/photos/s-06.jpg",
+        "alt": "景 · 2026 · 起雾的树林",
+        "caption": "往前走，树就一层一层地淡下去。",
+        "date": "2026-12-06",
+        "location": "林子里",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      }
+    ],
+    "food": [
+      {
+        "id": "c-food-01",
+        "src": "/photos/f-01.jpg",
+        "alt": "吃的 · 2026 · 一碗冒着热气的面",
+        "caption": "热气一上来，什么话都不必说了。",
+        "date": "2026-01-08",
+        "location": "桌边",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-food-02",
+        "src": "/photos/f-02.jpg",
+        "alt": "吃的 · 2026 · 一支蜡烛的小蛋糕",
+        "caption": "蜡烛只够许一个愿，我犹豫了很久。",
+        "date": "2026-03-09",
+        "location": "家里",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "id": "c-food-03",
+        "src": "/photos/f-03.jpg",
+        "alt": "吃的 · 2026 · 有光的早餐桌",
+        "caption": "早上的光最好看，可惜太短。",
+        "date": "2026-04-02",
+        "location": "窗边",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-food-04",
+        "src": "/photos/f-04.jpg",
+        "alt": "吃的 · 2026 · 一杯拉花的咖啡",
+        "caption": "第一口是苦的，后来就习惯了。",
+        "date": "2026-07-21",
+        "location": "店里",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "id": "c-food-05",
+        "src": "/photos/f-05.jpg",
+        "alt": "吃的 · 2026 · 夜里的食物摊",
+        "caption": "蒸汽混着灯光，整条街都是温的。",
+        "date": "2026-08-14",
+        "location": "夜市",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-food-06",
+        "src": "/photos/f-06.jpg",
+        "alt": "吃的 · 2026 · 一碟刚出锅的饺子",
+        "caption": "筷子放下的时候，年就算过完了。",
+        "date": "2026-02-23",
+        "location": "家里",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      }
+    ],
+    "group": [
+      {
+        "id": "c-group-01",
+        "src": "/photos/g-01.jpg",
+        "alt": "合照 · 2026 · 围着篝火的三个人",
+        "caption": "火快灭的时候，谁都不肯先走。",
+        "date": "2026-01-31",
+        "location": "野外",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-group-02",
+        "src": "/photos/g-02.jpg",
+        "alt": "合照 · 2026 · 满满一桌的饭",
+        "caption": "菜上齐了，人才开始说话。",
+        "date": "2026-02-17",
+        "location": "饭桌",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "id": "c-group-03",
+        "src": "/photos/g-03.jpg",
+        "alt": "合照 · 2026 · 天台上的朋友",
+        "caption": "城市的灯都亮着，我们只关心天上那颗。",
+        "date": "2026-06-28",
+        "location": "天台",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-group-04",
+        "src": "/photos/g-04.jpg",
+        "alt": "合照 · 2026 · 窗边的家人",
+        "caption": "窗外的光太亮，只能看清轮廓。",
+        "date": "2026-04-20",
+        "location": "家里",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-group-05",
+        "src": "/photos/g-05.jpg",
+        "alt": "合照 · 2026 · 演出现场的人群",
+        "caption": "灯扫过来的时候，所有人都抬起了头。",
+        "date": "2026-09-12",
+        "location": "现场",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-group-06",
+        "src": "/photos/g-06.jpg",
+        "alt": "合照 · 2026 · 叠在一起的手",
+        "caption": "数到三，就各自去做各自的事。",
+        "date": "2026-12-31",
+        "location": "桌边",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      }
+    ],
+    "work": [
+      {
+        "id": "c-work-01",
+        "src": "/photos/w-01.jpg",
+        "alt": "作品 · 2026 · 写着草稿的笔记本",
+        "caption": "改到第三版才发现，第一版其实不错。",
+        "date": "2026-01-22",
+        "location": "书桌",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-work-02",
+        "src": "/photos/w-02.jpg",
+        "alt": "作品 · 2026 · 夜里亮着的工作台",
+        "caption": "做东西的人，大概都喜欢这种安静。",
+        "date": "2026-03-30",
+        "location": "工作台",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-work-03",
+        "src": "/photos/w-03.jpg",
+        "alt": "作品 · 2026 · 一台旧相机",
+        "caption": "胶片是有限的，所以按下去之前会想很久。",
+        "date": "2026-05-11",
+        "location": "桌上",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "id": "c-work-04",
+        "src": "/photos/w-04.jpg",
+        "alt": "作品 · 2026 · 一排旧唱片",
+        "caption": "有些封面，比歌更让人记得住。",
+        "date": "2026-07-04",
+        "location": "房里",
+        "aspect": "portrait",
+        "width": 1773,
+        "height": 2364
+      },
+      {
+        "id": "c-work-05",
+        "src": "/photos/w-05.jpg",
+        "alt": "作品 · 2026 · 一台旧打字机",
+        "caption": "敲下去的声音很实，不像键盘那样轻。",
+        "date": "2026-09-19",
+        "location": "桌上",
+        "aspect": "landscape",
+        "width": 2364,
+        "height": 1773
+      },
+      {
+        "id": "c-work-06",
+        "src": "/photos/w-06.jpg",
+        "alt": "作品 · 2026 · 沾着颜料的调色盘",
+        "caption": "颜色混多了会脏，可有些脏很好看。",
+        "date": "2026-11-23",
+        "location": "画桌",
+        "aspect": "square",
+        "width": 2048,
+        "height": 2048
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": 1,
+      "number": 1,
+      "photos": [],
+      "film": "/videos/01.mp4"
+    },
+    {
+      "id": 2,
+      "number": 2,
+      "photos": [],
+      "film": "/videos/02.mp4"
+    },
+    {
+      "id": 3,
+      "number": 3,
+      "photos": [],
+      "film": "/videos/03.mp4"
+    },
+    {
+      "id": 4,
+      "number": 4,
+      "photos": [],
+      "film": "/videos/04.mp4"
+    },
+    {
+      "id": 5,
+      "number": 5,
+      "photos": [],
+      "film": "/videos/05.mp4"
+    },
+    {
+      "id": 6,
+      "number": 6,
+      "photos": [],
+      "film": "/videos/06.mp4"
+    },
+    {
+      "id": 7,
+      "number": 7,
+      "photos": [],
+      "film": "/videos/07.mp4"
+    },
+    {
+      "id": 8,
+      "number": 8,
+      "photos": [],
+      "film": "/videos/08.mp4"
+    },
+    {
+      "id": 9,
+      "number": 9,
+      "photos": [],
+      "film": "/videos/09.mp4"
+    },
+    {
+      "id": 10,
+      "number": 10,
+      "photos": [],
+      "film": "/videos/10.mp4"
+    },
+    {
+      "id": 11,
+      "number": 11,
+      "photos": [],
+      "film": "/videos/11.mp4"
+    },
+    {
+      "id": 12,
+      "number": 12,
+      "photos": [],
+      "film": "/videos/12.mp4"
+    }
+  ]
+}

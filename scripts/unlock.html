@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>年度记忆 · 输入分享口令</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f5f7;
+        --surface: #fff;
+        --ink: #1d1d1f;
+        --muted: #6e6e73;
+        --wine: #7d2a35;
+        --line: rgba(29, 29, 31, 0.12);
+        --danger: #b42318;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(1100px 520px at 50% -10%, #f1dedc 0%, transparent 65%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      .card {
+        width: min(100%, 420px);
+        padding: 36px 34px 30px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 24px 70px rgba(89, 35, 38, 0.13);
+        backdrop-filter: blur(18px);
+      }
+      .mark {
+        width: 40px; height: 40px; border-radius: 12px;
+        display: grid; place-items: center;
+        background: var(--wine); color: #fff;
+        font: 600 15px/1 Georgia, "Times New Roman", serif;
+        letter-spacing: -0.04em;
+      }
+      .eyebrow { margin: 22px 0 8px; font-size: 12px; letter-spacing: 0.18em; color: var(--wine); text-transform: uppercase; }
+      h1 { margin: 0; font-size: 25px; line-height: 1.35; letter-spacing: 0.01em; font-weight: 600; }
+      .lead { margin: 12px 0 24px; font-size: 14px; line-height: 1.75; color: var(--muted); }
+      label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--ink); }
+      input {
+        width: 100%; height: 48px; padding: 0 15px;
+        border: 1px solid var(--line); border-radius: 12px;
+        background: #fff; color: var(--ink);
+        font: inherit; font-size: 16px; letter-spacing: 0.04em;
+        outline: none; transition: border-color .15s, box-shadow .15s;
+      }
+      input:focus { border-color: var(--wine); box-shadow: 0 0 0 3px rgba(125, 42, 53, .12); }
+      button {
+        width: 100%; height: 48px; margin-top: 14px;
+        border: 0; border-radius: 12px; background: var(--wine); color: #fff;
+        font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.06em;
+        cursor: pointer; transition: opacity .15s, transform .15s;
+      }
+      button:hover { opacity: .92; }
+      button:active { transform: translateY(1px); }
+      button:disabled { opacity: .55; cursor: wait; }
+      .error { min-height: 22px; margin: 12px 0 0; color: var(--danger); font-size: 13px; }
+      .foot { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.7; color: var(--muted); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="mark" aria-hidden="true">26</div>
+      <p class="eyebrow">Private studio · 2026</p>
+      <h1>这里需要分享口令</h1>
+      <p class="lead">编辑台与年度记忆网页只对受邀的人开放。输入口令后，当前浏览器 12 小时内不用再次输入。</p>
+      <form id="unlock-form" autocomplete="off">
+        <label for="code">分享口令</label>
+        <input id="code" name="code" type="password" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 ABCD-EFGH" maxlength="128" required autofocus />
+        <button id="submit" type="submit">解锁并进入</button>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+      <p class="foot">没有口令？请向你收到链接的人索取。口令和地址请不要转发到公开群或公开帖子。</p>
+    </main>
+    <script>
+      (function () {
+        var form = document.getElementById("unlock-form");
+        var input = document.getElementById("code");
+        var button = document.getElementById("submit");
+        var error = document.getElementById("error");
+        var next = new URLSearchParams(location.search).get("next") || "/";
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
+          error.textContent = "";
+          button.disabled = true;
+          button.textContent = "正在验证…";
+          try {
+            var response = await fetch("/api/unlock", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ code: input.value, next: next }),
+            });
+            var data = await response.json().catch(function () { return {}; });
+            if (!response.ok) throw new Error(data.error || "口令不对，再检查一下");
+            location.replace(data.next || "/");
+          } catch (reason) {
+            error.textContent = reason.message || "网络出错，请稍后再试";
+            button.disabled = false;
+            button.textContent = "解锁并进入";
+            input.select();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

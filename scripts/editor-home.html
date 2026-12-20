@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F5F5F7" />
+    <title>编辑台 · 年度影集</title>
+    <link rel="stylesheet" href="/editor-ui.css" />
+    <style>
+      .dir-list {
+        margin: 0;
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        border: 1px solid var(--line-soft);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+      }
+      .dir-row {
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        align-items: center;
+        gap: 14px;
+        min-height: 96px;
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--line-soft);
+        color: inherit;
+        text-decoration: none;
+        transition: background-color 0.16s ease;
+      }
+      .dir-row:last-child { border-bottom: 0; }
+      .dir-row:hover { background: #fafafc; }
+      .dir-row:active { background: #f2f2f4; }
+      .dir-no {
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+        color: var(--faint);
+        align-self: start;
+        padding-top: 4px;
+      }
+      .dir-main { display: grid; gap: 4px; min-width: 0; }
+      .dir-row h2 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .dir-row p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+      .dir-row .meta {
+        display: block;
+        margin-top: 3px;
+        font-size: 12.5px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--faint);
+      }
+      .dir-arrow {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        color: var(--faint);
+        font-size: 18px;
+        flex: none;
+      }
+      .dir-foot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 28px 0 0;
+      }
+      .dir-foot .ed-hint { font-size: 12.5px; color: var(--faint); line-height: 1.6; }
+      @media (max-width: 720px) {
+        .dir-row { grid-template-columns: 28px 1fr auto; gap: 10px; min-height: 88px; padding: 16px; }
+        .dir-row:hover { background: transparent; }
+        .dir-row h2 { font-size: 19px; }
+        .dir-row p { font-size: 13.5px; }
+        .dir-arrow { width: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="ed-head">
+        <h1>编辑台</h1>
+        <p class="lede">
+          照片、视频、年度十二问的回答和歌单，都从这里填。每次保存后网页会在后台重新生成，刷新年度册就能看到。
+          手机和电脑连同一个 Wi-Fi，用同一个地址即可打开。
+        </p>
+      </header>
+
+      <div class="build-bar" id="build-bar">
+        <span class="dot"></span>
+        <span class="grow" id="build-text">正在检查网页状态…</span>
+        <button class="btn small" id="rebuild" type="button">重新生成网页</button>
+      </div>
+
+      <div class="dir-list" role="list">
+        <a class="dir-row" href="/music" role="listitem">
+          <span class="dir-no">01</span>
+          <span class="dir-main">
+            <h2>年度音乐</h2>
+            <p>给每一问选一首歌：上传封面和音频，填歌名、歌手，最喜欢的一句歌词。</p>
+            <span class="meta" id="count-music">读取中…</span>
+          </span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="dir-row" href="/answers" role="listitem">
+          <span class="dir-no">02</span>
+          <span class="dir-main">
+            <h2>年度问答</h2>
+            <p>一题一题写下回答，保存后会自动出现在十二问和问题详情里。</p>
+            <span class="meta" id="count-answers">读取中…</span>
+          </span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="dir-row" href="/upload" role="listitem">
+          <span class="dir-no">03</span>
+          <span class="dir-main">
+            <h2>照片</h2>
+            <p>按类别上传，点缩略图改日期和说明，也能删掉不要的照片。</p>
+            <span class="meta" id="count-photos">读取中…</span>
+          </span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="dir-row" href="/videos" role="listitem">
+          <span class="dir-no">04</span>
+          <span class="dir-main">
+            <h2>视频</h2>
+            <p>手机里的片段直接传，自动转成 MP4，可以写说明、试播和删除。</p>
+            <span class="meta" id="count-videos">读取中…</span>
+          </span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="dir-foot">
+        <a class="btn small" href="/organize">整理照片（电脑端 · 排序 / 换封面）</a>
+        <span class="ed-hint">手机上传和填写用同一个地址：<strong id="lan-address"></strong></span>
+      </div>
+
+      <p class="foot-note">
+        保存后页面会显示「正在更新网页…」，等它变成「网页已更新」再刷新年度册。
+      </p>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+
+      let toastTimer = null;
+      function toast(message, isError = false) {
+        const el = $("#toast");
+        el.textContent = message;
+        el.classList.toggle("err", isError);
+        el.classList.add("show");
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function formatTime(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "";
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      function renderBuild(state) {
+        const bar = $("#build-bar");
+        bar.classList.remove("running", "ok", "err");
+        if (state && state.standalone) {
+          bar.hidden = true;
+          return;
+        }
+        if (!state) {
+          $("#build-text").textContent = "网页状态读取失败";
+          return;
+        }
+        if (state.running) {
+          bar.classList.add("running");
+          $("#build-text").textContent = "正在重新生成网页…（几秒钟）";
+        } else if (state.last) {
+          bar.classList.add(state.last.ok ? "ok" : "err");
+          $("#build-text").textContent = state.last.ok
+            ? `网页已更新 · ${formatTime(state.last.at)}（已包含最新内容）`
+            : `上次生成失败，点「重新生成网页」再试 · ${state.last.error ? String(state.last.error).split("\n").slice(-1)[0] : ""}`;
+        } else {
+          $("#build-text").textContent = "还没有生成过网页，改动后会自动生成";
+        }
+        if (state.queued && !state.running) $("#build-text").textContent = "还有改动在排队，马上重新生成…";
+      }
+
+      let buildPoll = null;
+      async function refreshBuild() {
+        try {
+          const response = await fetch("/api/build", { cache: "no-store" });
+          const state = await response.json();
+          renderBuild(state);
+          if (state.running || state.queued) {
+            if (!buildPoll) buildPoll = window.setInterval(refreshBuild, 1200);
+          } else if (buildPoll) {
+            window.clearInterval(buildPoll);
+            buildPoll = null;
+          }
+        } catch (error) {
+          renderBuild(null);
+        }
+      }
+
+      $("#rebuild").addEventListener("click", async () => {
+        const button = $("#rebuild");
+        button.disabled = true;
+        try {
+          const response = await fetch("/api/build", { method: "POST" });
+          const state = await response.json();
+          if (!response.ok) throw new Error(state.error || "无法开始生成");
+          renderBuild(state);
+          if (!buildPoll) buildPoll = window.setInterval(refreshBuild, 1200);
+          toast("已开始重新生成网页");
+        } catch (error) {
+          toast(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      async function loadCounts() {
+        fetch("/api/state", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((data) => {
+            const photos = (data.entries ?? []).reduce((sum, m) => sum + (m.photos?.length ?? 0), 0);
+            $("#count-photos").textContent = photos ? `照片 · 已有 ${photos} 张` : "照片 · 还没有上传";
+          })
+          .catch(() => { $("#count-photos").textContent = "照片 · 读取失败"; });
+
+        fetch("/api/clips", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((data) => {
+            const count = (data.clips ?? []).length;
+            $("#count-videos").textContent = count ? `视频 · 已有 ${count} 段` : "视频 · 还没有上传";
+          })
+          .catch(() => { $("#count-videos").textContent = "视频 · 读取失败"; });
+
+        fetch("/api/questions", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((data) => {
+            const items = data.items ?? [];
+            const filled = items.filter((item) => item.content && String(item.content).trim()).length;
+            $("#count-answers").textContent = `回答 · 已填 ${filled} / ${items.length || 12} 问`;
+            const tracks = items.filter((item) => item.title).length;
+            const withAudio = items.filter((item) => item.hasAudio).length;
+            $("#count-music").textContent = `歌曲 · 已填 ${tracks} 首 · 有音频 ${withAudio} / ${items.length || 12}`;
+          })
+          .catch(() => {
+            $("#count-answers").textContent = "回答 · 读取失败";
+            $("#count-music").textContent = "歌曲 · 读取失败";
+          });
+      }
+
+      const siteUrl = `${location.protocol}//${location.hostname}:${window.__SITE_PORT__ || location.port || 4180}/`;
+      const topSite = document.querySelector(".ed-site");
+      if (topSite) topSite.href = siteUrl;
+      $("#lan-address").textContent = window.location.origin;
+
+      refreshBuild();
+      loadCounts();
+      window.setInterval(loadCounts, 6000);
+    </script>
+  </body>
+</html>

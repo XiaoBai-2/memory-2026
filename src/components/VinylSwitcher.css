@@ -1,0 +1,163 @@
+/* 全站右下角的迷你唱片：唱片 + 右侧的 左切 / 暂停播放 / 右切 */
+
+.tw-vinyl {
+  position: fixed;
+  right: clamp(16px, 3vw, 36px);
+  bottom: clamp(16px, 3vh, 32px);
+  z-index: 8;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: tw-vinyl-in 0.6s ease backwards;
+}
+
+@keyframes tw-vinyl-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tw-vinyl-disc {
+  position: relative;
+  width: clamp(52px, 6vw, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 36% 28%,
+      rgba(255, 255, 255, 0.1),
+      transparent 42%
+    ),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      #0b0a0a 0 1.3px,
+      #191615 1.3px 2.6px
+    );
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 10px 20px -10px rgba(0, 0, 0, 0.95),
+    inset 0 0 14px rgba(0, 0, 0, 0.55);
+  animation: tw-vinyl-spin 12s linear infinite;
+  animation-play-state: paused;
+}
+
+.tw-vinyl-disc[data-playing="true"] {
+  animation-play-state: running;
+}
+
+@keyframes tw-vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tw-vinyl-label {
+  position: absolute;
+  left: 27%;
+  top: 27%;
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: saturate(0.92) brightness(0.94);
+  box-shadow: 0 0 0 2px rgba(8, 6, 6, 0.7);
+  pointer-events: none;
+}
+
+.tw-vinyl-hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #0a0706;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.16),
+    0 0 4px rgba(0, 0, 0, 0.7);
+}
+
+.tw-vinyl-controls {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 3px;
+  border: 1px solid rgba(244, 241, 233, 0.1);
+  border-radius: 999px;
+  background: rgba(12, 8, 7, 0.46);
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.tw-vinyl-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(244, 241, 233, 0.58);
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.15s ease;
+}
+
+.tw-vinyl-btn svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+.tw-vinyl-btn.is-toggle {
+  color: rgba(246, 239, 226, 0.84);
+  background: rgba(195, 160, 106, 0.12);
+}
+
+.tw-vinyl-btn:hover {
+  color: #fff8e9;
+  background: rgba(195, 160, 106, 0.2);
+}
+
+.tw-vinyl-btn:active {
+  transform: scale(0.92);
+}
+
+.tw-vinyl-btn:focus-visible {
+  outline: 1px solid rgba(214, 178, 120, 0.8);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .tw-vinyl-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .tw-vinyl-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-vinyl,
+  .tw-vinyl-disc {
+    animation: none !important;
+  }
+}

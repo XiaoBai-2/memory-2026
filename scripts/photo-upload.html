@@ -1,0 +1,1674 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F5F5F7" />
+    <title>照片 / 视频入口 · 年度影集</title>
+    <style>
+      :root {
+        --bg: #F5F5F7;
+        --panel: #FFFFFF;
+        --ink: #1D1D1F;
+        --muted: rgba(0, 0, 0, 0.62);
+        --brass: #7D2A35;
+        --brass-ink: #FFFFFF;
+        --line: rgba(0, 0, 0, 0.14);
+        --danger: #D70015;
+        --serif: "Source Han Sans SC", "Noto Sans SC", "Source Han Sans CN", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button, input, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+        background: rgba(245, 245, 247, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .top-inner { max-width: 760px; margin: 0 auto; }
+      .eyebrow {
+        margin: 0;
+        font-size: 11px;
+        letter-spacing: 0.32em;
+        color: var(--brass);
+      }
+      h1 {
+        margin: 2px 0 4px;
+        font-size: 26px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .lede {
+        margin: 0 0 10px;
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .status {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--brass);
+        letter-spacing: 0.03em;
+      }
+
+      .entries {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 16px 14px calc(40px + env(safe-area-inset-bottom));
+        display: grid;
+        gap: 12px;
+      }
+      @media (min-width: 720px) {
+        .entries { grid-template-columns: 1fr 1fr; }
+      }
+
+      .entry {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.012));
+        padding: 14px;
+        scroll-margin-top: 64px;
+      }
+      .entry-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .num {
+        flex: none;
+        min-width: 34px;
+        font-size: 13px;
+        color: var(--brass);
+        letter-spacing: 0.08em;
+        padding-top: 3px;
+      }
+      .title-wrap { flex: 1; min-width: 0; }
+      .title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .title-row h2 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+      }
+      .title-row .en {
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        color: var(--muted);
+      }
+      .question {
+        margin: 2px 0 0;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .pick {
+        flex: none;
+        min-height: 36px;
+        padding: 0 14px;
+        border: 1px solid var(--brass);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--brass);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+      }
+      .entry.busy .pick { opacity: 0.45; pointer-events: none; }
+      .entry.busy { border-color: var(--brass); }
+
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      @media (min-width: 420px) {
+        .strip { grid-template-columns: repeat(4, 1fr); }
+      }
+      @media (min-width: 720px) {
+        .strip { grid-template-columns: repeat(3, 1fr); }
+      }
+      .thumb {
+        position: relative;
+        width: 100%;
+        padding: 0;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 8px;
+        background: #ECECEF;
+        overflow: hidden;
+        aspect-ratio: 3 / 4;
+        display: block;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .thumb .flag {
+        position: absolute;
+        left: 4px;
+        bottom: 4px;
+        padding: 1px 5px;
+        border-radius: 3px;
+        background: rgba(245, 245, 247, 0.72);
+        color: var(--brass);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+      }
+      .thumb.empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 11px;
+        border-style: dashed;
+        aspect-ratio: 3 / 4;
+      }
+      .tile { position: relative; }
+      .tile-del {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        z-index: 2;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(215, 0, 21, 0.55);
+        border-radius: 50%;
+        background: rgba(245, 245, 247, 0.78);
+        color: var(--danger);
+        font-size: 15px;
+        line-height: 1;
+      }
+      .tile-del:active { background: rgba(215, 0, 21, 0.24); }
+      .tile-del:disabled { opacity: 0.4; }
+
+      .sort-link {
+        border: 0;
+        padding: 2px 0;
+        background: transparent;
+        color: var(--brass);
+        font-size: 11.5px;
+        letter-spacing: 0.03em;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .entry.sorting { border-color: rgba(125, 42, 53, 0.5); }
+      .entry.sorting .tile-del { display: none; }
+      .entry.sorting .thumb { cursor: pointer; touch-action: manipulation; }
+      .sort-banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 10px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: rgba(125, 42, 53, 0.1);
+        color: var(--brass);
+        font-size: 11.5px;
+        line-height: 1.55;
+      }
+      .sort-banner span { flex: 1; min-width: 0; }
+      .sort-date {
+        flex: none;
+        min-height: 32px;
+        padding: 0 10px;
+        border: 1px solid rgba(125, 42, 53, 0.65);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--brass);
+        font-size: 11.5px;
+        letter-spacing: 0.03em;
+      }
+      .sort-date:disabled { opacity: 0.45; }
+      .tile-order { display: none; }
+      .entry.sorting .tile-order {
+        position: absolute;
+        right: 5px;
+        bottom: 5px;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: rgba(245, 245, 247, 0.82);
+        color: var(--ink);
+        font-size: 11px;
+        line-height: 1;
+      }
+      .tile.selected .thumb {
+        border-color: var(--brass);
+        box-shadow: 0 0 0 2px var(--brass) inset;
+      }
+      .tile.selected::after {
+        content: "已选";
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        z-index: 2;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: var(--brass);
+        color: var(--brass-ink);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+      }
+      .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 11.5px;
+        color: var(--muted);
+        letter-spacing: 0.03em;
+      }
+      .foot .left { color: var(--brass); white-space: nowrap; }
+      .foot .hint { flex: 1 1 180px; min-width: 0; }
+      .hidden-input { display: none; }
+      .expand {
+        flex: 0 0 100%;
+        border: 0;
+        margin-top: 2px;
+        padding: 4px 0 0;
+        background: transparent;
+        color: var(--brass);
+        font-size: 11.5px;
+        letter-spacing: 0.03em;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        text-align: left;
+      }
+
+      /* 视频抽屉：和照片相同的底，只是单独一张卡 */
+      .clips {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 4px 14px calc(48px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+      }
+      .clips-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 18px 0 4px;
+      }
+      .clips-head h2 {
+        margin: 2px 0 4px;
+        font-size: 21px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+      }
+      .clips-head .lede { margin: 0; max-width: 480px; }
+      .clips-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .clips-actions .primary {
+        min-height: 42px;
+        padding: 0 18px;
+        border: 1px solid var(--brass);
+        border-radius: 999px;
+        background: var(--brass);
+        color: var(--brass-ink);
+        font-size: 14px;
+        letter-spacing: 0.05em;
+      }
+      .clips-actions .primary:disabled { opacity: 0.45; pointer-events: none; }
+      .clip-link {
+        color: var(--brass);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .clip-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      @media (min-width: 560px) {
+        .clip-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      .clip-card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        background: rgba(0, 0, 0, 0.025);
+      }
+      .clip-shot {
+        position: relative;
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: #ECECEF;
+        aspect-ratio: 16 / 10;
+      }
+      .clip-shot img,
+      .clip-shot video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .clip-play {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        color: var(--ink);
+        background: radial-gradient(circle at 50% 50%, rgba(245, 245, 247, 0.18), rgba(245, 245, 247, 0.5));
+        letter-spacing: 0;
+      }
+      .clip-time {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: rgba(245, 245, 247, 0.78);
+        color: var(--ink);
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+      }
+      .clip-meta {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 8px 9px 9px;
+      }
+      .clip-meta p {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--muted);
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+      .clip-meta .tile-del {
+        position: static;
+        flex: none;
+        width: 24px;
+        height: 24px;
+      }
+      .clips-empty {
+        margin: 14px 0 0;
+        padding: 24px 16px;
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 12.5px;
+        text-align: center;
+      }
+      .sheet-video {
+        width: 100%;
+        max-height: 42vh;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #ECECEF;
+        margin-bottom: 12px;
+        display: block;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        transform: translate(-50%, 12px);
+        z-index: 60;
+        max-width: min(88vw, 620px);
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #1D1D1F;
+        color: #FFFFFF;
+        font-size: 13px;
+        line-height: 1.5;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .toast.error { border-color: rgba(215, 0, 21, 0.6); color: var(--danger); }
+
+      .sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .sheet[hidden] { display: none; }
+      .sheet-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(5, 1, 2, 0.68);
+        backdrop-filter: blur(3px);
+      }
+      .sheet-panel {
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+        max-height: 90vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 18px 18px 0 0;
+        padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+        transform: translateY(6%);
+        transition: transform 0.2s ease;
+      }
+      .sheet.open .sheet-panel { transform: translateY(0); }
+      @media (min-width: 640px) {
+        .sheet { align-items: center; padding: 24px; }
+        .sheet-panel {
+          border: 1px solid var(--line);
+          border-radius: 16px;
+        }
+      }
+      .sheet-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .sheet-head h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        color: var(--brass);
+      }
+      .close {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 6px 4px;
+      }
+      .sheet-photo {
+        width: 100%;
+        max-height: 38vh;
+        object-fit: contain;
+        border-radius: 8px;
+        background: #ECECEF;
+        border: 1px solid var(--line);
+        margin-bottom: 12px;
+      }
+      .placeholder-note {
+        margin: 0 0 12px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: rgba(125, 42, 53, 0.1);
+        color: var(--brass);
+        font-size: 12px;
+      }
+      .field { display: block; margin-bottom: 10px; }
+      .field span {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11.5px;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+      }
+      .field input,
+      .field textarea {
+        width: 100%;
+        border: 1px solid rgba(0, 0, 0, 0.16);
+        border-radius: 9px;
+        background: #FFFFFF;
+        padding: 10px 12px;
+        font-size: 15px;
+        color: var(--ink);
+        outline: none;
+      }
+      .field textarea { resize: vertical; min-height: 64px; line-height: 1.55; }
+      .field input:focus, .field textarea:focus { border-color: var(--brass); }
+      .sheet-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .sheet-actions button {
+        flex: 1 1 0;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        padding: 0 10px;
+      }
+      .sheet-actions .primary {
+        background: var(--brass);
+        border-color: var(--brass);
+        color: var(--brass-ink);
+      }
+      .sheet-actions .danger { color: var(--danger); border-color: rgba(215, 0, 21, 0.4); }
+      .sheet-actions button:disabled { opacity: 0.5; pointer-events: none; }
+      .sheet-actions .row { display: contents; }
+      .sheet-actions.secondary { margin-top: 10px; }
+      .sheet-actions.secondary button { min-height: 40px; font-size: 13px; }
+    
+      /* —— 浅色极简统一（思源黑体 + 苹果式层级） —— */
+      body { font-family: var(--serif); letter-spacing: 0.005em; }
+      .top { background: rgba(245, 245, 247, 0.86); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom-color: rgba(0, 0, 0, 0.08); padding: 18px 20px 14px; }
+      .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #86868b; }
+      h1 { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 6px 0 8px; }
+      .lede { font-size: 15px; line-height: 1.55; color: var(--muted); }
+      .status { font-size: 13px; letter-spacing: 0; color: #86868b; }
+      .entries { max-width: 860px; padding: 20px 16px calc(48px + env(safe-area-inset-bottom)); gap: 14px; }
+      .entry { background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); padding: 18px; }
+      .num { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: #86868b; font-variant-numeric: tabular-nums; }
+      .title-row h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+      .title-row .en { font-size: 10px; letter-spacing: 0.12em; color: #86868b; }
+      .question { font-size: 14px; color: var(--muted); }
+      .pick { border-radius: 980px; border: 1px solid rgba(0, 0, 0, 0.14); background: #fff; min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
+      .sort-banner { border-radius: 14px; }
+      .thumb, .tile { border-radius: 10px; }
+      .tile-del { border-radius: 980px; }
+      .expand { border-radius: 980px; }
+      .clips { border-radius: 18px; }
+      .clip-card { border-radius: 14px; }
+      .sheet-panel { border-radius: 22px; background: #ffffff; }
+      .sheet-head h2 { font-weight: 600; letter-spacing: -0.01em; }
+      .close { font-size: 14px; }
+      .sheet-photo { border-radius: 12px; background: #ececef; border-color: rgba(0, 0, 0, 0.08); }
+      .placeholder-note { border-radius: 10px; }
+      .field span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #424245; }
+      .field input, .field textarea { border-radius: 12px; border-color: #d2d2d7; background: #fff; font-size: 16px; }
+      .field input:focus, .field textarea:focus { border-color: var(--brass); box-shadow: 0 0 0 4px rgba(125, 42, 53, 0.12); }
+      .sheet-actions button { border-radius: 980px; min-height: 44px; font-weight: 500; letter-spacing: 0; }
+      .toast { border-radius: 980px; }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <h1>照片 / 视频入口</h1>
+        <p class="lede">
+          手机和电脑连同一个 Wi-Fi。照片挑一个抽屉：我的、风景、美食、合照、作品，点「上传」整批选；视频在最下面，一次也能选好几段。照片每类只显示最近 6 张，点「查看全部」再展开；点缩略图可改日期、说明或换图。
+        </p>
+        <p class="status" id="status">正在读取相册…</p>
+      </div>
+    </header>
+
+    <main class="entries" id="entries"></main>
+
+    <section class="clips" id="clips">
+      <div class="clips-head">
+        <div>
+          <h2>视频</h2>
+          <p class="lede">
+            手机原片直接传，iPhone 的 MOV / HEVC 会转成电脑和安卓也能放的 MP4（上限 300MB）。传完就能在下面点开看，也能去电脑上的播放页。
+          </p>
+        </div>
+        <div class="clips-actions">
+          <button class="primary" id="clip-upload" type="button">上传视频</button>
+          <a class="clip-link" href="/clips" target="_blank" rel="noopener">电脑上播放 ↗</a>
+        </div>
+      </div>
+      <p class="status" id="clip-status">正在读取视频…</p>
+      <div class="clip-grid" id="clip-grid"></div>
+      <p class="clips-empty" id="clips-empty" hidden>还没有视频。点「上传视频」选一段。</p>
+      <input class="hidden-input" type="file" id="clip-file" accept="video/*" multiple />
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-backdrop" id="sheet-backdrop"></div>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet-head">
+          <h3 id="sheet-title">这一张</h3>
+          <button class="close" id="sheet-close" type="button">收起</button>
+        </div>
+        <img class="sheet-photo" id="sheet-photo" alt="" />
+        <p class="placeholder-note" id="placeholder-note" hidden>
+          这还是一张占位图，点下面「换一张」传真实照片。
+        </p>
+        <label class="field">
+          <span>拍摄时间</span>
+          <input type="date" id="field-date" />
+        </label>
+        <label class="field">
+          <span>一句说明</span>
+<textarea id="field-caption" rows="2" maxlength="200" placeholder="用一句话描述这张照片，比如当时的场景、心情…"></textarea>
+        </label>
+        <label class="field">
+          <span>地点（可留空）</span>
+<input type="text" id="field-location" maxlength="60" placeholder="拍摄地点（可留空）" />
+        </label>
+        <div class="sheet-actions">
+          <button class="primary" id="btn-save" type="button">保存</button>
+          <button id="btn-replace" type="button">换一张</button>
+          <button class="danger" id="btn-delete" type="button">删除</button>
+        </div>
+        <input class="hidden-input" type="file" id="sheet-file" accept="image/*" />
+      </div>
+    </div>
+
+    <div class="sheet" id="clip-sheet" hidden>
+      <div class="sheet-backdrop" id="clip-backdrop"></div>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="clip-title">
+        <div class="sheet-head">
+          <h3 id="clip-title">这一段</h3>
+          <button class="close" id="clip-close" type="button">收起</button>
+        </div>
+        <video class="sheet-video" id="clip-video" controls playsinline preload="metadata"></video>
+        <label class="field">
+          <span>拍摄时间</span>
+          <input type="date" id="clip-date" />
+        </label>
+        <label class="field">
+          <span>一句说明</span>
+<textarea id="clip-caption" rows="2" maxlength="200" placeholder="用一句话描述这段视频，比如当时在做什么…"></textarea>
+        </label>
+        <div class="sheet-actions">
+          <button class="primary" id="clip-save" type="button">保存</button>
+          <button class="danger" id="clip-delete" type="button">删除</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        data: null,
+        editingId: null,
+        editingEntry: null,
+        sortingEntry: null,
+        selectedId: null,
+        reordering: false,
+        busyEntries: new Set(),
+        saving: false,
+        expanded: new Set(),
+        clips: [],
+        editingClip: null,
+        clipSaving: false,
+      };
+
+      const PREVIEW_COUNT = 6;
+      const $ = (selector) => document.querySelector(selector);
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const escapeHtml = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[ch]);
+
+      function summaryText() {
+        if (!state.data) return "正在读取相册…";
+        const photos = state.data.entries.reduce((sum, entry) => sum + entry.photos.length, 0);
+        return `${state.data.year} 年 · 五个抽屉 · 共 ${photos} 张照片`;
+      }
+
+      function refreshSummary() {
+        $("#status").textContent = summaryText();
+      }
+
+      function entryCardHtml(entry) {
+        const expanded =
+          state.expanded.has(entry.number) || state.sortingEntry === entry.number;
+        const shown = expanded ? entry.photos : entry.photos.slice(-PREVIEW_COUNT);
+        const total = entry.photos.length;
+        const photoTiles = shown
+          .map(
+            (photo) => {
+              const index = entry.photos.indexOf(photo);
+              const label = `${entry.name}第 ${index + 1} 张：${escapeHtml(
+                photo.caption || (photo.placeholder ? "占位图" : "已上传"),
+              )}`;
+              return `
+            <div class="tile${state.selectedId === photo.id ? " selected" : ""}">
+              <button class="thumb" type="button" data-photo="${escapeHtml(photo.id)}"
+                aria-label="${label}，点开编辑">
+                <img src="${escapeHtml(photo.src)}" alt="" loading="lazy" />
+                ${photo.placeholder ? '<span class="flag">占位</span>' : ""}
+                <span class="tile-order">${index + 1}</span>
+              </button>
+              <button class="tile-del" type="button" data-del="${escapeHtml(photo.id)}"
+                aria-label="删除${label}">×</button>
+            </div>`;
+            },
+          )
+          .join("");
+        const hint = entry.photos.length ? "点缩略图可改日期或说明" : "";
+        return `
+        <article class="entry ${state.busyEntries.has(entry.number) ? "busy" : ""} ${
+          state.sortingEntry === entry.number ? "sorting" : ""
+        }" data-entry="${entry.number}">
+          <div class="entry-head">
+            <div class="num">${pad2(entry.number)}</div>
+            <div class="title-wrap">
+              <div class="title-row">
+                <h2>${escapeHtml(entry.name)}</h2>
+                <span class="en">${escapeHtml(entry.nameEn)}</span>
+              </div>
+            </div>
+            ${
+              state.sortingEntry === entry.number
+                ? `<button class="pick" type="button" data-sort-done="${entry.number}">完成</button>`
+                : `<button class="pick" type="button" data-pick="${entry.number}">上传</button>`
+            }
+          </div>
+          ${
+            state.sortingEntry === entry.number
+              ? `<div class="sort-banner">
+                  <span>先点一张照片选中（出现「已选」），再点它要去的格子；格子右下角的数字就是它之后的序号。再点同一张取消。</span>
+                  <button class="sort-date" type="button" data-sort-date="${entry.number}">按日期排</button>
+                </div>`
+              : ""
+          }
+          <div class="strip">${photoTiles}</div>
+          <div class="foot">
+            <span class="left">${entry.photos.length} 张照片</span>
+            <span class="hint">${hint}${
+              entry.photos.some((photo) => !photo.placeholder) &&
+              entry.photos.length > 1 &&
+              state.sortingEntry !== entry.number
+                ? ` · <button class="sort-link" type="button" data-sort="${entry.number}">调整顺序</button>`
+                : ""
+            }</span>
+            ${
+              total > PREVIEW_COUNT && state.sortingEntry !== entry.number
+                ? `<button class="expand" type="button" data-expand="${entry.number}">${
+                    expanded ? "只看最近 6 张" : `查看全部 ${total} 张`
+                  }</button>`
+                : ""
+            }
+          </div>
+          <input class="hidden-input" type="file" accept="image/*" multiple data-files-for="${entry.number}" />
+        </article>`;
+      }
+
+      function renderAll() {
+        if (!state.data) return;
+        $("#entries").innerHTML = state.data.entries.map(entryCardHtml).join("");
+        refreshSummary();
+      }
+
+      function findPhoto(id) {
+        for (const entry of state.data?.entries ?? []) {
+          const photo = entry.photos.find((item) => item.id === id);
+          if (photo) return { entry, photo };
+        }
+        return null;
+      }
+
+      function replaceEntry(updated) {
+        const entry = state.data.entries.find((item) => item.number === updated.number);
+        if (!entry) return;
+        entry.photos = updated.photos;
+        const card = document.querySelector(`[data-entry="${updated.number}"]`);
+        if (card) {
+          const template = document.createElement("template");
+          template.innerHTML = entryCardHtml(entry).trim();
+          card.replaceWith(template.content.firstElementChild);
+        }
+        refreshSummary();
+      }
+
+      let toastTimer = 0;
+      function toast(message, isError = false) {
+        const node = $("#toast");
+        node.textContent = message;
+        node.classList.toggle("error", isError);
+        node.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => node.classList.remove("show"), isError ? 6000 : 3500);
+      }
+
+      function setStatus(text) {
+        $("#status").textContent = text;
+      }
+
+      /* ---------- 调整顺序 ---------- */
+
+      function refreshEntry(number) {
+        const entry = state.data?.entries.find((item) => item.number === number);
+        if (entry) replaceEntry(entry);
+      }
+
+      function enterSorting(number) {
+        const previous = state.sortingEntry;
+        state.sortingEntry = number;
+        state.selectedId = null;
+        if (previous && previous !== number) refreshEntry(previous);
+        refreshEntry(number);
+        document
+          .querySelector(`[data-entry="${number}"]`)
+          ?.scrollIntoView({ block: "start" });
+      }
+
+      function exitSorting() {
+        const number = state.sortingEntry;
+        state.sortingEntry = null;
+        state.selectedId = null;
+        if (number) refreshEntry(number);
+      }
+
+      function paintSelection() {
+        const card = document.querySelector(`[data-entry="${state.sortingEntry}"]`);
+        if (!card) return;
+        card.querySelectorAll(".tile.selected").forEach((tile) => tile.classList.remove("selected"));
+        if (!state.selectedId) return;
+        const thumb = card.querySelector(`[data-photo="${state.selectedId}"]`);
+        thumb?.closest(".tile")?.classList.add("selected");
+      }
+
+      /** 把 fromId 移到 toId 当前所在的位置；返回新的 id 顺序。 */
+      function reorderedIds(photos, fromId, toId) {
+        const from = photos.findIndex((photo) => photo.id === fromId);
+        const to = photos.findIndex((photo) => photo.id === toId);
+        if (from < 0 || to < 0 || from === to) return null;
+        const next = photos.slice();
+        const [moved] = next.splice(from, 1);
+        next.splice(to, 0, moved);
+        return next.map((photo) => photo.id);
+      }
+
+      async function commitOrder(number, ids, message) {
+        state.reordering = true;
+        try {
+          const response = await fetch("/api/reorder", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ number, ids }),
+          });
+          let payload;
+          try {
+            payload = await response.json();
+          } catch {
+            throw new Error(`服务器没有返回结果（HTTP ${response.status}）`);
+          }
+          if (!response.ok) throw new Error(payload.error || "调顺序失败");
+          replaceEntry(payload.entry);
+          toast(message);
+          return true;
+        } catch (error) {
+          toast(error.message, true);
+          await load();
+          return false;
+        } finally {
+          state.reordering = false;
+        }
+      }
+
+      function idsByDate(photos) {
+        return photos
+          .map((photo, index) => ({ photo, index }))
+          .sort((a, b) => {
+            const left = a.photo.date || "";
+            const right = b.photo.date || "";
+            if (left && right) {
+              if (left === right) return a.index - b.index;
+              return left < right ? -1 : 1;
+            }
+            if (left) return -1;
+            if (right) return 1;
+            return a.index - b.index;
+          })
+          .map((item) => item.photo.id);
+      }
+
+      async function sortByDate() {
+        if (state.reordering || !state.sortingEntry) return;
+        const entry = state.data.entries.find((item) => item.number === state.sortingEntry);
+        if (!entry) return;
+        const ids = idsByDate(entry.photos);
+        if (ids.join(",") === entry.photos.map((photo) => photo.id).join(",")) {
+          toast("已经是按日期排好的");
+          return;
+        }
+        if (
+          !window.confirm(
+            `按拍摄时间重排「${entry.name}」？现在的顺序会被打乱，没有拍摄日期的排在最后。`,
+          )
+        ) {
+          return;
+        }
+        state.selectedId = null;
+        await commitOrder(entry.number, ids, "已按拍摄时间排好");
+      }
+
+      async function handleSortTap(id) {
+        if (state.reordering || !state.sortingEntry) return;
+        if (!state.selectedId) {
+          state.selectedId = id;
+          paintSelection();
+          return;
+        }
+        if (state.selectedId === id) {
+          state.selectedId = null;
+          paintSelection();
+          return;
+        }
+        const entry = state.data.entries.find((item) => item.number === state.sortingEntry);
+        if (!entry) return;
+        const ids = reorderedIds(entry.photos, state.selectedId, id);
+        if (!ids) {
+          state.selectedId = null;
+          paintSelection();
+          return;
+        }
+        const to = ids.indexOf(state.selectedId);
+        state.selectedId = null;
+        await commitOrder(entry.number, ids, `已移到第 ${to + 1} 张`);
+      }
+
+      /* ---------- 上传 ---------- */
+
+      function aspectOf(width, height) {
+        if (!width || !height) return "landscape";
+        const ratio = width / height;
+        if (ratio >= 1.15) return "landscape";
+        if (ratio <= 0.87) return "portrait";
+        return "square";
+      }
+
+      function decodeImage(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const image = new Image();
+          image.decoding = "async";
+          image.onload = () =>
+            resolve({
+              element: image,
+              width: image.naturalWidth,
+              height: image.naturalHeight,
+              url,
+            });
+          image.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("浏览器解不开这张图，试试在相册里先转成 JPEG"));
+          };
+          image.src = url;
+        });
+      }
+
+      async function compressPhoto(decoded) {
+        const MAX_EDGE = 2400;
+        const scale = Math.min(1, MAX_EDGE / Math.max(decoded.width, decoded.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(decoded.width * scale));
+        canvas.height = Math.max(1, Math.round(decoded.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("这台手机的浏览器不支持图片压缩");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(decoded.element, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.9),
+        );
+        if (!blob) throw new Error("图片压缩失败");
+        return blob;
+      }
+
+      async function preparePhoto(file) {
+        if (!file.type.startsWith("image/")) throw new Error("这不是图片文件");
+        if (file.type === "image/heic" || file.type === "image/heif") {
+          throw new Error(
+            "HEIC 原图传上去浏览器也显示不出来：用分享面板传，或把相机格式改成「兼容性最佳」",
+          );
+        }
+        const decoded = await decodeImage(file);
+        try {
+          const aspect = aspectOf(decoded.width, decoded.height);
+          const date = await readExifDate(file);
+          const size = { width: decoded.width, height: decoded.height };
+          if (file.type === "image/png" || file.type === "image/gif") {
+            return { blob: file, type: file.type, aspect, date, ...size };
+          }
+          const blob = await compressPhoto(decoded);
+          return { blob, type: "image/jpeg", aspect, date, ...size };
+        } finally {
+          URL.revokeObjectURL(decoded.url);
+        }
+      }
+
+      async function uploadFile(entryNumber, file, slot = null) {
+        const prepared = await preparePhoto(file);
+        const params = new URLSearchParams({ entry: String(entryNumber) });
+        params.set("aspect", prepared.aspect);
+        if (prepared.width && prepared.height) {
+          params.set("width", String(prepared.width));
+          params.set("height", String(prepared.height));
+        }
+        if (prepared.date) params.set("date", prepared.date);
+        params.set("filename", file.name || "photo");
+        if (slot) params.set("slot", slot);
+
+        const response = await fetch(`/api/upload?${params.toString()}`, {
+          method: "POST",
+          headers: { "content-type": prepared.type },
+          body: prepared.blob,
+        });
+        let payload;
+        try {
+          payload = await response.json();
+        } catch {
+          throw new Error(`服务器没有返回结果（HTTP ${response.status}）`);
+        }
+        if (!response.ok) throw new Error(payload.error || "上传失败");
+        replaceEntry(payload.entry);
+        return payload;
+      }
+
+      async function uploadSelected(entryNumber, files) {
+        const list = [...files];
+        if (!list.length) return;
+        const entryMeta = state.data.entries.find((item) => item.number === entryNumber);
+        if (!entryMeta) return;
+        if (state.busyEntries.has(entryNumber)) {
+          toast("这一类正在传，等它传完再选", true);
+          return;
+        }
+        state.busyEntries.add(entryNumber);
+        const card = document.querySelector(`[data-entry="${entryNumber}"]`);
+        card?.classList.add("busy");
+
+        let done = 0;
+        const failures = [];
+        try {
+          for (let index = 0; index < list.length; index += 1) {
+            setStatus(`${entryMeta.name} · 正在传 ${index + 1}/${list.length}：${list[index].name}`);
+            try {
+              await uploadFile(entryNumber, list[index]);
+              done += 1;
+            } catch (error) {
+              failures.push(`${list[index].name}：${error.message}`);
+            }
+          }
+        } finally {
+          state.busyEntries.delete(entryNumber);
+          document.querySelector(`[data-entry="${entryNumber}"]`)?.classList.remove("busy");
+        }
+
+        refreshSummary();
+        if (failures.length) {
+          toast(
+            `${entryMeta.name}：传上 ${done} 张，${failures.length} 张没传成。${failures[0]}`,
+            true,
+          );
+        } else {
+          toast(`${entryMeta.name}：传上 ${done} 张`);
+        }
+      }
+
+      /* ---------- EXIF 拍摄时间 ---------- */
+
+      function parseExifDate(view) {
+        const length = view.byteLength;
+        if (length < 14) return null;
+        const little = view.getUint16(0) === 0x4949;
+        if (view.getUint16(2, little) !== 42) return null;
+        const read16 = (offset) => view.getUint16(offset, little);
+        const read32 = (offset) => view.getUint32(offset, little);
+        const entries = [];
+        const collect = (offset, depth) => {
+          if (offset <= 0 || offset + 2 > length || depth > 2) return;
+          const count = read16(offset);
+          if (count > 512 || offset + 2 + count * 12 > length) return;
+          for (let index = 0; index < count; index += 1) {
+            const entry = offset + 2 + index * 12;
+            entries.push({
+              tag: read16(entry),
+              type: read16(entry + 2),
+              count: read32(entry + 4),
+              valueOffset: entry + 8,
+            });
+          }
+        };
+        collect(read32(4), 0);
+        const exifPointer = entries.find((entry) => entry.tag === 0x8769);
+        if (exifPointer && exifPointer.type === 4) collect(read32(exifPointer.valueOffset), 1);
+
+        const stringOf = (entry) => {
+          const total = Math.min(entry.count, 32);
+          const start = entry.count <= 4 ? entry.valueOffset : read32(entry.valueOffset);
+          if (start <= 0 || start + total > length) return "";
+          let text = "";
+          for (let index = 0; index < total; index += 1) {
+            text += String.fromCharCode(view.getUint8(start + index));
+          }
+          return text;
+        };
+
+        for (const tag of [0x9003, 0x9004, 0x0132]) {
+          const entry = entries.find((item) => item.tag === tag && item.type === 2);
+          if (!entry) continue;
+          const match = stringOf(entry).match(/^(\d{4}):(\d{2}):(\d{2})/);
+          if (!match) continue;
+          const year = Number(match[1]);
+          if (year < 1990 || year > 2100) continue;
+          return `${match[1]}-${match[2]}-${match[3]}`;
+        }
+        return null;
+      }
+
+      async function readExifDate(file) {
+        if (file.type !== "image/jpeg") return null;
+        try {
+          const buffer = await file.slice(0, 512 * 1024).arrayBuffer();
+          if (buffer.byteLength < 16) return null;
+          const view = new DataView(buffer);
+          if (view.getUint16(0) !== 0xffd8) return null;
+          let offset = 2;
+          while (offset + 10 < buffer.byteLength) {
+            if (view.getUint8(offset) !== 0xff) return null;
+            const marker = view.getUint8(offset + 1);
+            if (marker === 0xda || marker === 0xd9) return null;
+            const size = view.getUint16(offset + 2);
+            if (size < 2) return null;
+            if (
+              marker === 0xe1 &&
+              view.getUint32(offset + 4) === 0x45786966 &&
+              view.getUint16(offset + 8) === 0
+            ) {
+              const tiff = new DataView(buffer, offset + 10, buffer.byteLength - offset - 10);
+              return parseExifDate(tiff);
+            }
+            offset += 2 + size;
+          }
+        } catch {
+          /* 读不到拍摄时间就让用户自己选 */
+        }
+        return null;
+      }
+
+      /* ---------- 单张编辑 ---------- */
+
+      function openEditor(photoId) {
+        const found = findPhoto(photoId);
+        if (!found) return;
+        state.editingId = found.photo.id;
+        state.editingEntry = found.entry.number;
+        $("#sheet-title").textContent = found.entry.name;
+        $("#sheet-photo").src = `${found.photo.src}?v=${Date.now()}`;
+        $("#sheet-photo").alt = found.photo.alt || "照片预览";
+        $("#field-date").value = found.photo.date || "";
+        $("#field-caption").value = found.photo.caption || "";
+        $("#field-location").value = found.photo.location || "";
+        $("#placeholder-note").hidden = !found.photo.placeholder;
+        $("#sheet").hidden = false;
+        requestAnimationFrame(() => $("#sheet").classList.add("open"));
+      }
+
+      function closeEditor() {
+        $("#sheet").classList.remove("open");
+        state.editingId = null;
+        state.editingEntry = null;
+        window.setTimeout(() => {
+          $("#sheet").hidden = true;
+          $("#sheet-photo").removeAttribute("src");
+        }, 190);
+      }
+
+      async function saveEditor() {
+        if (!state.editingId || state.saving) return;
+        state.saving = true;
+        $("#btn-save").disabled = true;
+        $("#btn-save").textContent = "保存中…";
+        try {
+          const response = await fetch(`/api/photo?id=${encodeURIComponent(state.editingId)}`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              date: $("#field-date").value,
+              caption: $("#field-caption").value,
+              location: $("#field-location").value,
+            }),
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "保存失败");
+          const found = findPhoto(state.editingId);
+          if (found) Object.assign(found.photo, payload.photo, { placeholder: found.photo.placeholder });
+          toast("已保存");
+          closeEditor();
+        } catch (error) {
+          toast(error.message, true);
+        } finally {
+          state.saving = false;
+          $("#btn-save").disabled = false;
+          $("#btn-save").textContent = "保存";
+        }
+      }
+
+      async function replaceCurrent() {
+        if (!state.editingId) return;
+        $("#sheet-file").dataset.slot = state.editingId;
+        $("#sheet-file").dataset.entry = state.editingEntry;
+        $("#sheet-file").value = "";
+        $("#sheet-file").click();
+      }
+
+      async function replaceWithFile(file) {
+        const slot = $("#sheet-file").dataset.slot;
+        const entryNumber = Number($("#sheet-file").dataset.entry);
+        if (!slot || !entryNumber || !file) return;
+        $("#btn-replace").disabled = true;
+        $("#btn-replace").textContent = "上传中…";
+        try {
+          const result = await uploadFile(entryNumber, file, slot);
+          const found = findPhoto(slot);
+          if (found) {
+            Object.assign(found.photo, result.entry.photos.find((photo) => photo.id === slot) ?? {});
+          }
+          toast("这一格换好了");
+          closeEditor();
+        } catch (error) {
+          toast(error.message, true);
+        } finally {
+          $("#btn-replace").disabled = false;
+          $("#btn-replace").textContent = "换一张";
+        }
+      }
+
+      async function removePhoto(id) {
+        const response = await fetch(`/api/photo?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
+        let payload;
+        try {
+          payload = await response.json();
+        } catch {
+          throw new Error(`服务器没有返回结果（HTTP ${response.status}）`);
+        }
+        if (!response.ok) throw new Error(payload.error || "删除失败");
+        replaceEntry(payload.entry);
+        if (state.editingId === id) closeEditor();
+        toast("已删除");
+      }
+
+      function confirmDelete(id) {
+        const found = findPhoto(id);
+        if (!found) return false;
+        const label = found.photo.caption || `${found.entry.name}的这张照片`;
+        return window.confirm(`删除「${label}」？照片文件也会从 public/photos/ 删掉。`);
+      }
+
+      async function deleteCurrent() {
+        if (!state.editingId || state.saving) return;
+        if (!confirmDelete(state.editingId)) return;
+        $("#btn-delete").disabled = true;
+        try {
+          await removePhoto(state.editingId);
+        } catch (error) {
+          toast(error.message, true);
+        } finally {
+          $("#btn-delete").disabled = false;
+        }
+      }
+
+      async function deleteFromCard(id, button) {
+        if (!confirmDelete(id)) return;
+        button.disabled = true;
+        try {
+          await removePhoto(id);
+        } catch (error) {
+          toast(error.message, true);
+          button.disabled = false;
+        }
+      }
+
+      /* ---------- 视频 ---------- */
+
+      function formatTime(seconds) {
+        const value = Math.max(0, Math.round(Number(seconds) || 0));
+        return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
+      }
+
+      function clipLabel(clip) {
+        return clip.caption || (clip.date ? `${clip.date} 的片段` : "这一段视频");
+      }
+
+      function clipCardHtml(clip) {
+        const label = escapeHtml(clipLabel(clip));
+        const media = clip.poster
+          ? `<img src="${escapeHtml(clip.poster)}" alt="" loading="lazy" />`
+          : `<video src="${escapeHtml(clip.src)}#t=0.1" preload="metadata" muted playsinline></video>`;
+        return `
+        <article class="clip-card" data-clip="${escapeHtml(clip.id)}">
+          <button class="clip-shot" type="button" data-play="${escapeHtml(clip.id)}"
+            aria-label="播放：${label}">
+            ${media}
+            <span class="clip-play">▶</span>
+            ${clip.duration ? `<span class="clip-time">${formatTime(clip.duration)}</span>` : ""}
+          </button>
+          <div class="clip-meta">
+            <p>${clip.date ? `${escapeHtml(clip.date)} · ` : ""}${label}</p>
+            <button class="tile-del" type="button" data-clip-del="${escapeHtml(clip.id)}"
+              aria-label="删除${label}">×</button>
+          </div>
+        </article>`;
+      }
+
+      function renderClips() {
+        $("#clip-grid").innerHTML = state.clips.map(clipCardHtml).join("");
+        $("#clips-empty").hidden = state.clips.length > 0;
+        $("#clip-status").textContent = state.clips.length
+          ? `${state.clips.length} 段 · 存在 public/videos/clips/`
+          : "还没有视频";
+      }
+
+      async function loadClips() {
+        try {
+          const response = await fetch("/api/clips", { cache: "no-store" });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "服务器没有响应");
+          state.clips = payload.clips ?? [];
+          renderClips();
+        } catch (error) {
+          $("#clip-status").textContent = `读不到视频：${error.message}`;
+        }
+      }
+
+      function uploadClip(file) {
+        return new Promise((resolve, reject) => {
+          const params = new URLSearchParams({ filename: file.name || "video" });
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", `/api/clips?${params.toString()}`);
+          xhr.upload.addEventListener("progress", (event) => {
+            if (!event.lengthComputable) return;
+            const percent = Math.round((event.loaded / event.total) * 100);
+            $("#clip-status").textContent = `正在传 ${file.name}：${percent}%（传完还要转码，别关页面）`;
+          });
+          xhr.addEventListener("load", () => {
+            let payload;
+            try {
+              payload = JSON.parse(xhr.responseText || "{}");
+            } catch {
+              reject(new Error(`服务器没有返回结果（HTTP ${xhr.status}）`));
+              return;
+            }
+            if (xhr.status < 200 || xhr.status >= 300) {
+              reject(new Error(payload.error || "上传失败"));
+              return;
+            }
+            resolve(payload.clip);
+          });
+          xhr.addEventListener("error", () => reject(new Error("网络断了，视频没传上去")));
+          xhr.addEventListener("abort", () => reject(new Error("上传被取消")));
+          $("#clip-status").textContent = `正在传 ${file.name}…（传完还要转码，别关页面）`;
+          xhr.send(file);
+        });
+      }
+
+      async function uploadClips(files) {
+        const list = [...files];
+        if (!list.length) return;
+        const button = $("#clip-upload");
+        button.disabled = true;
+        let done = 0;
+        const failures = [];
+        try {
+          for (let index = 0; index < list.length; index += 1) {
+            try {
+              const clip = await uploadClip(list[index]);
+              if (clip) state.clips.unshift(clip);
+              renderClips();
+              done += 1;
+            } catch (error) {
+              failures.push(`${list[index].name}：${error.message}`);
+            }
+            if (list.length > 1) {
+              $("#clip-status").textContent = `第 ${index + 1}/${list.length} 段处理完`;
+            }
+          }
+        } finally {
+          button.disabled = false;
+          renderClips();
+        }
+        if (failures.length) {
+          toast(`传上 ${done} 段，${failures.length} 段没成：${failures[0]}`, true);
+        } else {
+          toast(`传上 ${done} 段视频`);
+        }
+      }
+
+      function openClip(clipId) {
+        const clip = state.clips.find((item) => item.id === clipId);
+        if (!clip) return;
+        state.editingClip = clip.id;
+        $("#clip-title").textContent = clip.caption || "这一段";
+        $("#clip-video").src = clip.src;
+        $("#clip-video").poster = clip.poster || "";
+        $("#clip-date").value = clip.date || "";
+        $("#clip-caption").value = clip.caption || "";
+        $("#clip-sheet").hidden = false;
+        requestAnimationFrame(() => $("#clip-sheet").classList.add("open"));
+        $("#clip-video").play().catch(() => {});
+      }
+
+      function closeClip() {
+        $("#clip-sheet").classList.remove("open");
+        const video = $("#clip-video");
+        video.pause();
+        state.editingClip = null;
+        window.setTimeout(() => {
+          $("#clip-sheet").hidden = true;
+          video.removeAttribute("src");
+          video.removeAttribute("poster");
+        }, 190);
+      }
+
+      async function saveClip() {
+        if (!state.editingClip || state.clipSaving) return;
+        state.clipSaving = true;
+        $("#clip-save").disabled = true;
+        $("#clip-save").textContent = "保存中…";
+        try {
+          const response = await fetch(
+            `/api/clips?id=${encodeURIComponent(state.editingClip)}`,
+            {
+              method: "PATCH",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                date: $("#clip-date").value,
+                caption: $("#clip-caption").value,
+              }),
+            },
+          );
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "保存失败");
+          const clip = state.clips.find((item) => item.id === payload.clip.id);
+          if (clip) Object.assign(clip, payload.clip);
+          renderClips();
+          toast("视频说明已保存");
+        } catch (error) {
+          toast(error.message, true);
+        } finally {
+          state.clipSaving = false;
+          $("#clip-save").disabled = false;
+          $("#clip-save").textContent = "保存";
+        }
+      }
+
+      async function deleteClip(clipId) {
+        const clip = state.clips.find((item) => item.id === clipId);
+        if (!clip) return;
+        if (!window.confirm(`删除「${clipLabel(clip)}」？视频文件和封面也会删掉。`)) return;
+        try {
+          const response = await fetch(`/api/clips?id=${encodeURIComponent(clipId)}`, {
+            method: "DELETE",
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "删除失败");
+          state.clips = state.clips.filter((item) => item.id !== clipId);
+          renderClips();
+          if (state.editingClip === clipId) closeClip();
+          toast("视频已删除");
+        } catch (error) {
+          toast(error.message, true);
+        }
+      }
+
+      /* ---------- 事件 ---------- */
+
+      $("#entries").addEventListener("click", (event) => {
+        const expand = event.target.closest("[data-expand]");
+        if (expand) {
+          const number = Number(expand.dataset.expand);
+          if (state.expanded.has(number)) state.expanded.delete(number);
+          else state.expanded.add(number);
+          refreshEntry(number);
+          return;
+        }
+        const del = event.target.closest("[data-del]");
+        if (del) {
+          deleteFromCard(del.dataset.del, del);
+          return;
+        }
+        const sortDate = event.target.closest("[data-sort-date]");
+        if (sortDate) {
+          sortByDate();
+          return;
+        }
+        const sortStart = event.target.closest("[data-sort]");
+        if (sortStart) {
+          enterSorting(Number(sortStart.dataset.sort));
+          return;
+        }
+        if (event.target.closest("[data-sort-done]")) {
+          exitSorting();
+          return;
+        }
+        const card = event.target.closest("[data-entry]");
+        const sortingCard =
+          state.sortingEntry !== null &&
+          card !== null &&
+          Number(card.dataset.entry) === state.sortingEntry;
+        const thumb = event.target.closest("[data-photo]");
+        if (sortingCard) {
+          if (thumb && thumb.dataset.photo) handleSortTap(thumb.dataset.photo);
+          return;
+        }
+        const pick = event.target.closest("[data-pick]");
+        if (pick) {
+          const entryNumber = pick.dataset.pick;
+          const input = document.querySelector(`input[data-files-for="${entryNumber}"]`);
+          input.value = "";
+          input.click();
+          return;
+        }
+        if (thumb && thumb.dataset.photo) openEditor(thumb.dataset.photo);
+      });
+
+      $("#entries").addEventListener("change", (event) => {
+        const input = event.target.closest("input[data-files-for]");
+        if (!input) return;
+        const entryNumber = Number(input.dataset.filesFor);
+        const files = [...(input.files ?? [])];
+        if (files.length) uploadSelected(entryNumber, files);
+        input.value = "";
+      });
+
+      $("#sheet-close").addEventListener("click", closeEditor);
+      $("#sheet-backdrop").addEventListener("click", closeEditor);
+      $("#btn-save").addEventListener("click", saveEditor);
+      $("#btn-replace").addEventListener("click", replaceCurrent);
+      $("#btn-delete").addEventListener("click", deleteCurrent);
+      $("#sheet-file").addEventListener("change", (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (file) replaceWithFile(file);
+      });
+
+      $("#clip-upload").addEventListener("click", () => {
+        const input = $("#clip-file");
+        input.value = "";
+        input.click();
+      });
+      $("#clip-file").addEventListener("change", (event) => {
+        const files = [...(event.target.files ?? [])];
+        event.target.value = "";
+        if (files.length) uploadClips(files);
+      });
+      $("#clip-grid").addEventListener("click", (event) => {
+        const remove = event.target.closest("[data-clip-del]");
+        if (remove) {
+          deleteClip(remove.dataset.clipDel);
+          return;
+        }
+        const play = event.target.closest("[data-play]");
+        if (play) openClip(play.dataset.play);
+      });
+      $("#clip-close").addEventListener("click", closeClip);
+      $("#clip-backdrop").addEventListener("click", closeClip);
+      $("#clip-save").addEventListener("click", saveClip);
+      $("#clip-delete").addEventListener("click", () => {
+        if (state.editingClip) deleteClip(state.editingClip);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (!$("#clip-sheet").hidden) closeClip();
+        else if (!$("#sheet").hidden) closeEditor();
+      });
+
+      async function load() {
+        try {
+          const response = await fetch("/api/state", { cache: "no-store" });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "服务器没有响应");
+          state.data = payload;
+          renderAll();
+          loadClips();
+        } catch (error) {
+          setStatus(`读不到相册：${error.message}`);
+          toast("先确认电脑上的 npm run photos 还在运行", true);
+        }
+      }
+
+      load();
+    </script>
+  </body>
+</html>

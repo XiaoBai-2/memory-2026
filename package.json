@@ -1,0 +1,40 @@
+{
+  "name": "memory-2026",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "studio": "node scripts/studio.mjs",
+    "start": "node scripts/studio.mjs",
+    "share": "node scripts/share.mjs",
+    "preview:protected": "node scripts/site-preview.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "photos:sync": "node scripts/sync-photos.mjs",
+    "photos": "node scripts/photo-upload.mjs",
+    "editor": "node scripts/photo-upload.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "framer-motion": "^15.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2"
+  }
+}

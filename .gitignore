@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.npm-cache/
+*.local
+.DS_Store
+.shots/
+.browser-*/
+.tmp/
+.gen/
+src/data/*.bak
+.dsh-vision-router/

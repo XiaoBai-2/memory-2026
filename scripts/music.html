@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F5F5F7" />
+    <title>音乐 · 年度影集</title>
+    <link rel="stylesheet" href="/editor-ui.css" />
+    <style>
+      .media-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 18px; }
+      .cover-box {
+        position: relative;
+        flex: none;
+        width: 96px;
+        height: 96px;
+        border: 0;
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--surface-3);
+      }
+      .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .cover-box .cover-placeholder { width: 100%; height: 100%; padding: 6px; line-height: 1.4; }
+      .media-actions { display: grid; gap: 8px; min-width: 0; }
+      .media-actions .row { gap: 8px; }
+      .media-note { font-size: 12.5px; color: var(--faint); line-height: 1.5; }
+      .lyric-input { min-height: 80px; }
+      .audio-wrap { display: grid; gap: 8px; margin: 0 0 6px; }
+      .audio-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .audio-row audio { flex: 1 1 260px; min-width: 180px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap narrow">
+      <header class="ed-head">
+        <h1>年度音乐</h1>
+        <p class="lede">每一问一首歌。上传封面和音频，再填上歌名、歌手和你最喜欢的一句歌词。</p>
+      </header>
+
+      <div class="build-bar" id="build-bar">
+        <span class="dot"></span>
+        <span class="grow" id="build-text">正在检查网页状态…</span>
+        <button class="btn small" id="rebuild" type="button">重新生成</button>
+      </div>
+
+      <div class="toolbar">
+        <span id="summary">读取中…</span>
+        <span class="grow"></span>
+        <button class="link-btn" type="button" data-expand>全部展开</button>
+        <button class="link-btn" type="button" data-collapse>全部收起</button>
+      </div>
+
+      <div id="list"></div>
+      <p class="foot-note">封面只认 JPG / PNG / WebP；音频支持 MP3 / M4A / WAV / FLAC / OGG，上传后会自动转成 MP3。上传完成会自动保存并更新网页。</p>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const esc = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+      const CHEV = '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+
+      let toastTimer = null;
+      function toast(message, isError = false) {
+        const el = $("#toast");
+        el.textContent = message;
+        el.classList.toggle("err", isError);
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+      }
+
+      function renderBuild(state) {
+        const bar = $("#build-bar");
+        bar.classList.remove("running", "ok", "err");
+        if (state && state.standalone) {
+          bar.hidden = true;
+          return;
+        }
+        if (!state) { $("#build-text").textContent = "网页状态读取失败"; return; }
+        if (state.running) { bar.classList.add("running"); $("#build-text").textContent = "正在重新生成网页…"; }
+        else if (state.last) {
+          bar.classList.add(state.last.ok ? "ok" : "err");
+          $("#build-text").textContent = state.last.ok ? "网页已更新（已包含最新内容）" : "上次生成失败，点「重新生成」再试";
+        } else $("#build-text").textContent = "还没有生成过网页，改动后会自动生成";
+        if (state.queued && !state.running) $("#build-text").textContent = "还有改动在排队，马上重新生成…";
+      }
+      let buildPoll = null;
+      async function refreshBuild() {
+        try {
+          const state = await (await fetch("/api/build", { cache: "no-store" })).json();
+          renderBuild(state);
+          if (state.running || state.queued) { if (!buildPoll) buildPoll = setInterval(refreshBuild, 1200); }
+          else if (buildPoll) { clearInterval(buildPoll); buildPoll = null; }
+        } catch { renderBuild(null); }
+      }
+      $("#rebuild").addEventListener("click", async () => {
+        try { const r = await fetch("/api/build", { method: "POST" }); if (!r.ok) throw new Error("无法开始生成"); refreshBuild(); toast("已开始重新生成网页"); }
+        catch (e) { toast(e.message, true); }
+      });
+
+      let items = [];
+
+      function uploadWithProgress(url, file, onProgress) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", url);
+          xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+          xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable && onProgress) onProgress(event.loaded / event.total);
+          };
+          xhr.onload = () => {
+            let data = {};
+            try { data = JSON.parse(xhr.responseText || "{}"); } catch { /* ignore */ }
+            if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+            else reject(new Error(data.error || "上传失败"));
+          };
+          xhr.onerror = () => reject(new Error("网络错误，上传失败"));
+          xhr.send(file);
+        });
+      }
+
+      function coverHtml(item) {
+        return item.hasCover && item.coverUrl
+          ? `<img src="${esc(item.coverUrl)}" alt="第 ${item.number} 首歌封面" />`
+          : `<div class="cover-placeholder">还没有封面</div>`;
+      }
+
+      function audioHtml(item) {
+        return item.hasAudio && item.audioUrl
+          ? `<audio controls preload="metadata" src="${esc(item.audioUrl)}"></audio>`
+          : `<span class="media-note">还没有上传音频</span>`;
+      }
+
+      function render() {
+        const list = $("#list");
+        if (!items.length) { list.innerHTML = `<p class="empty"><strong>还没有歌曲位</strong><span>请确认 data/questions.json 里保留了 12 条。</span></p>`; return; }
+        list.innerHTML = items
+          .map((item) => {
+            const title = item.title || "还没有选歌";
+            const artist = item.artist || "歌手未填";
+            const lyric = String(item.lyric ?? "").trim();
+            const done = Boolean(item.title && item.hasAudio);
+            return `
+              <details class="fold" data-item="${item.number}">
+                <summary>
+                  <span class="no">${String(item.number).padStart(2, "0")}</span>
+                  <span class="sum-main">
+                    <span class="sum-title"><span data-s-title>${esc(title)}</span> <small data-s-artist>${esc(item.artist || "")}</small></span>
+                    <span class="sum-sub" data-s-lyric>${esc(lyric || "还没有写歌词")}</span>
+                  </span>
+                  <span class="tag ${done ? "ok" : "todo"}" data-tag>${done ? "已完成" : "待完善"}</span>
+                  ${CHEV}
+                </summary>
+                <div class="fold-body">
+                  <div class="media-row">
+                    <div class="cover-box" data-cover-box>${coverHtml(item)}</div>
+                    <div class="media-actions">
+                      <div class="row">
+                        <label class="btn small file-btn">
+                          上传封面图
+                          <input type="file" accept="image/jpeg,image/png,image/webp" data-cover-input />
+                        </label>
+                        <button class="btn small danger ${item.hasCover ? "" : "hidden"}" type="button" data-remove-cover>删除封面</button>
+                      </div>
+                      <div class="progress hidden" data-cover-progress><i></i></div>
+                      <span class="media-note">JPG / PNG / WebP，会自动裁成正方形。</span>
+                    </div>
+                  </div>
+
+                  <div class="audio-wrap">
+                    <div class="audio-row" data-audio-row>${audioHtml(item)}</div>
+                    <div class="row">
+                      <label class="btn small file-btn">
+                        上传音频（MP3）
+                        <input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" data-audio-input />
+                      </label>
+                      <div class="progress hidden" data-audio-progress><i></i></div>
+                      <span class="msg" data-audio-msg>${item.hasAudio ? "已上传，可替换" : "MP3 / M4A / WAV / FLAC / OGG"}</span>
+                    </div>
+                  </div>
+
+                  <div class="row" style="gap:12px;align-items:flex-start">
+                    <label class="field grow" style="flex:1 1 180px;margin-bottom:0">
+                      <span>歌名</span>
+                      <input type="text" maxlength="60" placeholder="歌曲名称" data-title value="${esc(item.title)}" />
+                    </label>
+                    <label class="field grow" style="flex:1 1 180px;margin-bottom:0">
+                      <span>歌手</span>
+                      <input type="text" maxlength="60" placeholder="歌手 / 演奏者" data-artist value="${esc(item.artist)}" />
+                    </label>
+                  </div>
+
+                  <label class="field" style="margin-top:14px">
+                    <span>最喜欢的一句歌词</span>
+                    <textarea class="lyric-input" maxlength="200" placeholder="写下这首歌里你最喜欢的一句…" data-lyric>${esc(item.lyric)}</textarea>
+                  </label>
+
+                  <div class="details-actions">
+                    <button class="btn primary" type="button" data-save>保存这一首</button>
+                    <span class="msg" data-msg></span>
+                  </div>
+                </div>
+              </details>`;
+          })
+          .join("");
+        updateSummary();
+      }
+
+      function updateSummary() {
+        const done = items.filter((item) => item.title && item.hasAudio).length;
+        const covers = items.filter((item) => item.hasCover).length;
+        $("#summary").textContent = `已完成 ${done} / ${items.length} 首 · 封面 ${covers} 张`;
+      }
+
+      function syncCard(number) {
+        const item = items.find((entry) => entry.number === number);
+        const card = $(`.fold[data-item="${number}"]`);
+        if (!item || !card) return;
+        item.title = $("[data-title]", card).value.trim();
+        item.artist = $("[data-artist]", card).value.trim();
+        item.lyric = $("[data-lyric]", card).value;
+        const sTitle = $("[data-s-title]", card);
+        if (sTitle) { sTitle.textContent = item.title || "还没有选歌"; }
+        $("[data-s-artist]", card).textContent = item.artist;
+        $("[data-s-lyric]", card).textContent = item.lyric.trim() || "还没有写歌词";
+        const done = Boolean(item.title && item.hasAudio);
+        const tag = $("[data-tag]", card);
+        tag.className = `tag ${done ? "ok" : "todo"}`;
+        tag.textContent = done ? "已完成" : "待完善";
+        updateSummary();
+      }
+
+      async function load(keepOpen = false) {
+        const open = keepOpen ? new Set($$("details.fold[open]").map((d) => d.dataset.item)) : null;
+        const data = await (await fetch("/api/questions", { cache: "no-store" })).json();
+        items = (data.items ?? []).map((item) => ({ ...item }));
+        render();
+        if (open) $$("details.fold").forEach((d) => { if (open.has(d.dataset.item)) d.open = true; });
+        refreshBuild();
+      }
+
+      async function refreshMedia(number, keepOpen) {
+        const data = await (await fetch("/api/questions", { cache: "no-store" })).json();
+        const fresh = (data.items ?? []).find((entry) => entry.number === number);
+        if (!fresh) return;
+        const target = items.find((entry) => entry.number === number);
+        const index = items.findIndex((entry) => entry.number === number);
+        if (index >= 0) items[index] = { ...items[index], ...fresh };
+        const card = $(`.fold[data-item="${number}"]`);
+        if (!card) return;
+        const box = $("[data-cover-box]", card);
+        const coverInput = $("[data-cover-input]", card);
+        if (box) box.innerHTML = coverHtml(fresh);
+        if (coverInput) coverInput.value = "";
+        const removeCover = $("[data-remove-cover]", card);
+        if (removeCover) removeCover.classList.toggle("hidden", !fresh.hasCover);
+        const audioRow = $("[data-audio-row]", card);
+        if (audioRow) audioRow.innerHTML = audioHtml(fresh);
+        const audioInput = $("[data-audio-input]", card);
+        if (audioInput) audioInput.value = "";
+        const audioMsg = $("[data-audio-msg]", card);
+        if (audioMsg) audioMsg.textContent = fresh.hasAudio ? "已上传，可替换" : "MP3 / M4A / WAV / FLAC / OGG";
+        if (target) syncCard(number);
+      }
+
+      document.addEventListener("click", async (event) => {
+        const expand = event.target.closest("[data-expand]");
+        if (expand) { $$("details.fold").forEach((d) => (d.open = true)); return; }
+        const collapse = event.target.closest("[data-collapse]");
+        if (collapse) { $$("details.fold").forEach((d) => (d.open = false)); return; }
+        const save = event.target.closest("[data-save]");
+        if (save) {
+          const card = save.closest(".fold");
+          const number = Number(card.dataset.item);
+          const msg = $("[data-msg]", card);
+          save.disabled = true;
+          msg.textContent = "保存中…";
+          msg.className = "msg";
+          try {
+            const response = await fetch(`/api/questions?id=${number}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: $("[data-title]", card).value,
+                artist: $("[data-artist]", card).value,
+                lyric: $("[data-lyric]", card).value,
+              }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "保存失败");
+            const item = items.find((entry) => entry.number === number);
+            if (item && data.item) Object.assign(item, data.item);
+            msg.textContent = "已保存";
+            msg.className = "msg ok";
+            syncCard(number);
+            refreshBuild();
+            toast(`第 ${number} 首已保存`);
+          } catch (error) {
+            msg.textContent = error.message || "保存失败";
+            msg.className = "msg err";
+          } finally { save.disabled = false; }
+          return;
+        }
+        const removeCover = event.target.closest("[data-remove-cover]");
+        if (removeCover) {
+          const card = removeCover.closest(".fold");
+          const number = Number(card.dataset.item);
+          if (!window.confirm(`删除第 ${number} 首歌的封面？`)) return;
+          removeCover.disabled = true;
+          try {
+            const response = await fetch(`/api/cover?id=${number}`, { method: "DELETE" });
+            if (!response.ok) throw new Error("删除失败");
+            await refreshMedia(number);
+            toast("封面已删除");
+          } catch (error) { toast(error.message, true); }
+          finally { removeCover.disabled = false; }
+        }
+      });
+
+      document.addEventListener("input", (event) => {
+        const field = event.target.closest(".fold");
+        if (!field || !event.target.matches("[data-title],[data-artist],[data-lyric]")) return;
+        syncCard(Number(field.dataset.item));
+      });
+
+      document.addEventListener("change", async (event) => {
+        const input = event.target.closest("[data-cover-input],[data-audio-input]");
+        if (!input || !input.files || !input.files[0]) return;
+        const card = input.closest(".fold");
+        const number = Number(card.dataset.item);
+        const file = input.files[0];
+        const isCover = input.matches("[data-cover-input]");
+        const progress = isCover ? $("[data-cover-progress]", card) : $("[data-audio-progress]", card);
+        const bar = progress ? $("i", progress) : null;
+        const msg = isCover ? $("[data-msg]", card) : $("[data-audio-msg]", card);
+        if (progress) { progress.classList.remove("hidden"); if (bar) bar.style.width = "0%"; }
+        if (msg) { msg.textContent = "上传中…"; msg.className = "msg"; }
+        try {
+          await uploadWithProgress(`/api/${isCover ? "cover" : "audio"}?id=${number}`, file, (ratio) => {
+            if (bar) bar.style.width = `${Math.round(ratio * 100)}%`;
+          });
+          await refreshMedia(number);
+          toast(isCover ? "封面已上传" : "音频已上传");
+        } catch (error) {
+          if (msg) { msg.textContent = error.message || "上传失败"; msg.className = "msg err"; }
+          toast(error.message || "上传失败", true);
+        } finally {
+          if (progress) setTimeout(() => progress.classList.add("hidden"), 700);
+        }
+      });
+
+      load().catch(() => toast("读取歌曲信息失败，请刷新重试", true));
+    </script>
+  </body>
+</html>

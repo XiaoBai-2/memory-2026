@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1440" />
+    <meta name="theme-color" content="#2a0b0e" />
+    <link rel="preload" as="image" href="%BASE_URL%images/hero-bg-tiny.webp" type="image/webp" />
+    <link
+      rel="preload"
+      as="image"
+      imagesrcset="%BASE_URL%images/hero-bg-1200.webp 1200w, %BASE_URL%images/hero-bg-1600.webp 1600w"
+      imagesizes="100vw"
+      type="image/webp"
+      fetchpriority="high"
+    />
+    <meta
+      name="description"
+      content="2026 年度册：八组东西——年度独白、年度原声、年度剧照、年度滋味、年度群像、年度放映、年度创作、年度拾光，把这一年从头看一遍。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="2026 年度册 · This is my Memory of 2026" />
+    <meta
+      property="og:description"
+      content="一个人一年的十二个问题：独白、原声、剧照、滋味、群像、放映、创作、拾光。"
+    />
+    <meta property="og:image" content="%BASE_URL%images/hero-bg.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <title>2026 年度册 · This is my Memory of 2026</title>
+    <style>
+      /* 首屏还没挂载时先用 1KB 的缩略图铺一层，别让人对着纯色等大图 */
+      #boot-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: #2a0b0e url("data:image/webp;base64,UklGRkwEAABXRUJQVlA4IEAEAABwGQCdASqgAFoAPtFiqVCoJSOqpNcaWVAaCWUDsB1q2S7LH7khDK9O9hWCnetCZfLrPzbhGh5Ba1QX24XAw0QOClJoVJoyZi60LV0Ico82DjZLeWl+iHnHnXEg5iuKI8zWoe+VTq2KRh/vegZqP20NFj6C0QVZL4ndOlZ9c+bbT9XyG23T4RbqL2au3R9Ot8/w0sBiPS37HVqSaaBWclyAi+NjLv3cAOOg/iQPlrWvLvnYABg3RPPYgwSU1jfzu4tdCbjLFMufqy862nfTKmvfcR4oAAD+9wqO7AW1N3mnIovwlj63knvIEAs0G1G6vqje5yn8BhYNWs5iIAfPuRUxfmvwhHygjGTrE2FefzLD9s8IPQWGOqMnbQEdHnWsz0jOMouuyKYLUaBtXaccGgCrFIW5ysOgveGivuCDUUiWt4PRDmL6UW3B5dXcQROf9veaoSk0nCuaM1gEVSzOB+o9uVaTypEbKHJlvbhqj69AaUad3wdVCBGz2SL95CQmut5xjVp08z+STEUSkKElUvlGBlYiiW+27Qvbz5vtyUArnKVLb9wsdk6EGscSgMX52YoFW5IbK6eaNWc7LpJ/RgV9KSFZN6q6wkfTxbrSjUpLLFksai1w+MF86gRoiEw3Nm3Rwai2EM+Y8GTYoCEmoY4kkSAiJ+VQYW7G1coEapbuBXi4TGQfYCbdO0jA5f+gkSNSnJTMD8Pzh8ULtzc2I4Yjf5lQWTQc8e3YLAkFhtQM9GccgzkYjKe2dZQnDlwbxft79H0oTxIsM/GolaYucfApP3xrGJc75xOnJC/S57TfCkoKNudu+51nBNJe+izufJLewppjWFzO0pWy/LwD2uwPboyPG6PVRz0xq7Ml3wZCMp9JhhLglVgwykco5pX4DkIMuHSo13VUiU/mDsojBkCiz8iWKEro9VBc5l13WtHU2UUeqXJEu0VFNptaPFRNFrzjDKnp8lTU1Tp4b48Vvw9jrXi+BRjEYgqPXHJPPINnS5z1EBrak3gTidb4V+X/hKqJfNWIoqN3NhsArHyouh3/UYI2OW8mTGEF9opi/xemuoKwN47B2+TafdjDuNqHFaBcfYuZG8fznxX2sNEUKQyIlpo3MxUupICbxfenjoGzXpLssbJk6b1CH1eyxuomEuJBO1V9tQBiJA0XMTN5s2iVMCqVu6hubPEGcJiEYkkLKyg7nSpRhtH0g9qTUYCyE/CLZq0Hq2sI6SeU7er9wWTc0YQy8n/mt6R74PePfS5kenBi3BS97zOOBkMTRHRSf9dHBIPH5xmLtBhkJNr08xfyhDMDz8eAchMttEAg5h3EFh0vaY6d8tfOc5bN6TWhGHA8AaaWc1QxQ/dH0O+Xzhb+It8ZISNlPOofCJFQhL7Ux9gt6SsprdwMXk7ph2ZfEPIEVXRNBIL35mV5VTtyPqhguK/dYzMmxcgqBcFqrwAAAA==") center 45% / cover no-repeat;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-bg" aria-hidden="true"></div>
+    <script>
+      // 非首页的深链接（/questions、/videos…）不该顶着首页的封面等人，
+      // 换回和正文同色的底，避免先看见一张不相关的海报
+      (function () {
+        var path = location.pathname;
+        var base = "%BASE_URL%";
+        if (path.indexOf(base) === 0) path = "/" + path.slice(base.length);
+        path = path.replace(/\/index\.html$/, "/");
+        if (path === "/") return;
+        var boot = document.getElementById("boot-bg");
+        if (!boot) return;
+        boot.style.backgroundImage = "none";
+        boot.style.backgroundColor = "#2a0b0e";
+      })();
+      // 主样式表是异步取的（见 scripts/postbuild.mjs），等它到位再让 React 挂载
+      window.__cssReady = new Promise(function (resolve) {
+        var links = [].slice.call(document.querySelectorAll('link[rel="stylesheet"]'));
+        if (!links.length) return resolve();
+        var pending = links.length;
+        function done() {
+          if (--pending === 0) resolve();
+        }
+        links.forEach(function (link) {
+          link.addEventListener("load", done);
+          link.addEventListener("error", done);
+        });
+      });
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F5F5F7" />
+    <title>视频 · 年度影集</title>
+    <link rel="stylesheet" href="/editor-ui.css" />
+    <style>
+      .upload-box { padding: 22px; border: 1px solid var(--line-soft); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); margin: 0 0 24px; }
+      .upload-box h2 { margin: 0 0 14px; font-family: var(--sans); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+      .up-grid { display: grid; gap: 0 14px; grid-template-columns: 1fr 170px; }
+      .up-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .up-file-name { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+      .clip-thumb { flex: none; width: 56px; height: 56px; border: 0; border-radius: 10px; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; color: var(--faint); }
+      .clip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .clip-thumb svg { width: 22px; height: 22px; }
+      details.fold > summary { grid-template-columns: 28px auto 1fr auto 20px; }
+      details.fold .sum-no { display: grid; gap: 2px; }
+      .clip-meta { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+      dialog.player {
+        width: min(960px, calc(100vw - 24px));
+        max-height: calc(100vh - 24px);
+        padding: 0;
+        border: 0;
+        border-radius: 18px;
+        background: #1d1d1f;
+        color: #f5f5f7;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+      }
+      dialog.player::backdrop { background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+      .player-inner { display: grid; }
+      .player-inner video { width: 100%; max-height: 76vh; display: block; background: #000; }
+      .player-bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+      .player-bar .grow { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+      .player-bar button { background: transparent; color: #f5f5f7; border-color: rgba(255, 255, 255, 0.28); box-shadow: none; }
+      .player-bar button:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
+      @media (max-width: 720px) {
+        .up-grid { grid-template-columns: 1fr; }
+        details.fold > summary { grid-template-columns: 22px auto 1fr auto 18px; gap: 8px; }
+        .clip-thumb { width: 44px; height: 44px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap narrow">
+      <header class="ed-head">
+        <h1>视频</h1>
+        <p class="lede">把手机里的片段直接传上来，会自动转成 MP4 并截一张封面。每个视频可以写说明、填日期，也可以删除。</p>
+      </header>
+
+      <div class="build-bar" id="build-bar">
+        <span class="dot"></span>
+        <span class="grow" id="build-text">正在检查网页状态…</span>
+        <button class="btn small" id="rebuild" type="button">重新生成</button>
+      </div>
+
+      <section class="upload-box" aria-labelledby="up-title">
+        <h2 id="up-title">上传一段视频</h2>
+        <div class="up-grid">
+          <label class="field">
+            <span>说明（可留空）</span>
+            <input type="text" id="new-caption" maxlength="200" placeholder="一句话说明这段视频…" />
+          </label>
+          <label class="field">
+            <span>日期（可留空）</span>
+            <input type="date" id="new-date" />
+          </label>
+        </div>
+        <div class="up-actions">
+          <label class="btn primary file-btn">
+            选择视频
+            <input type="file" id="new-video" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" />
+          </label>
+          <span class="up-file-name" id="pick-label">还没有选择文件（MP4 / MOV / WebM）</span>
+        </div>
+        <div class="progress hidden" id="upload-progress" style="margin-top:12px"><i></i></div>
+        <div class="details-actions" style="margin-top:12px">
+          <button class="btn primary" type="button" id="upload-btn" disabled>开始上传</button>
+          <span class="msg" id="upload-msg"></span>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <span id="summary">读取中…</span>
+        <span class="grow"></span>
+        <button class="link-btn" type="button" data-expand>全部展开</button>
+        <button class="link-btn" type="button" data-collapse>全部收起</button>
+      </div>
+
+      <div id="list"></div>
+      <p class="foot-note">视频上传后会出现在年度册的视频页里。支持 MP4 / MOV / WebM，较大的视频上传需要一点时间。</p>
+    </main>
+
+    <dialog class="player" id="player" aria-label="视频播放">
+      <div class="player-inner">
+        <video id="player-video" controls playsinline preload="metadata"></video>
+        <div class="player-bar">
+          <span class="grow" id="player-caption"></span>
+          <button class="btn small" type="button" id="player-close">关闭</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const esc = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+      const CHEV = '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+      const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+      let toastTimer = null;
+      function toast(message, isError = false) {
+        const el = $("#toast");
+        el.textContent = message;
+        el.classList.toggle("err", isError);
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+      }
+
+      function renderBuild(state) {
+        const bar = $("#build-bar");
+        bar.classList.remove("running", "ok", "err");
+        if (state && state.standalone) {
+          bar.hidden = true;
+          return;
+        }
+        if (!state) { $("#build-text").textContent = "网页状态读取失败"; return; }
+        if (state.running) { bar.classList.add("running"); $("#build-text").textContent = "正在重新生成网页…"; }
+        else if (state.last) {
+          bar.classList.add(state.last.ok ? "ok" : "err");
+          $("#build-text").textContent = state.last.ok ? "网页已更新（已包含最新内容）" : "上次生成失败，点「重新生成」再试";
+        } else $("#build-text").textContent = "还没有生成过网页，改动后会自动生成";
+        if (state.queued && !state.running) $("#build-text").textContent = "还有改动在排队，马上重新生成…";
+      }
+      let buildPoll = null;
+      async function refreshBuild() {
+        try {
+          const state = await (await fetch("/api/build", { cache: "no-store" })).json();
+          renderBuild(state);
+          if (state.running || state.queued) { if (!buildPoll) buildPoll = setInterval(refreshBuild, 1200); }
+          else if (buildPoll) { clearInterval(buildPoll); buildPoll = null; }
+        } catch { renderBuild(null); }
+      }
+      $("#rebuild").addEventListener("click", async () => {
+        try { const r = await fetch("/api/build", { method: "POST" }); if (!r.ok) throw new Error("无法开始生成"); refreshBuild(); toast("已开始重新生成网页"); }
+        catch (e) { toast(e.message, true); }
+      });
+
+      let clips = [];
+
+      function render() {
+        const list = $("#list");
+        if (!clips.length) {
+          list.innerHTML = `<p class="empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
+            <strong>还没有上传视频</strong>
+            <span>选一段手机里的片段，从上面的表单开始。</span>
+          </p>`;
+          $("#summary").textContent = "还没有视频";
+          return;
+        }
+        list.innerHTML = clips
+          .map((clip, index) => `
+            <details class="fold" data-id="${esc(clip.id)}">
+              <summary>
+                <span class="no">${String(index + 1).padStart(2, "0")}</span>
+                <span class="clip-thumb">${clip.poster ? `<img src="${esc(clip.poster)}" alt="" />` : PLAY_ICON}</span>
+                <span class="sum-main">
+                  <span class="sum-title">${esc(clip.caption || "未命名片段")}</span>
+                  <span class="clip-meta">${esc(clip.date || "未填日期")}</span>
+                </span>
+                <span class="tag ok">已上传</span>
+                ${CHEV}
+              </summary>
+              <div class="fold-body">
+                <div class="row" style="margin-bottom:14px">
+                  <button class="btn small" type="button" data-play>▶ 播放</button>
+                  <button class="btn small danger" type="button" data-delete>删除</button>
+                </div>
+                <div class="row" style="gap:12px;align-items:flex-start">
+                  <label class="field grow" style="flex:2 1 240px;margin-bottom:0">
+                    <span>说明</span>
+                    <input type="text" maxlength="200" data-caption value="${esc(clip.caption)}" placeholder="给这段视频写一句说明…" />
+                  </label>
+                  <label class="field grow" style="flex:1 1 150px;margin-bottom:0">
+                    <span>日期</span>
+                    <input type="date" data-date value="${esc(clip.date)}" />
+                  </label>
+                </div>
+                <div class="details-actions">
+                  <button class="btn primary" type="button" data-save>保存修改</button>
+                  <span class="msg" data-msg></span>
+                </div>
+              </div>
+            </details>`)
+          .join("");
+        $("#summary").textContent = `${clips.length} 段视频`;
+      }
+
+      async function load() {
+        const data = await (await fetch("/api/clips", { cache: "no-store" })).json();
+        clips = data.clips ?? [];
+        render();
+        refreshBuild();
+      }
+
+      function uploadWithProgress(url, file, onProgress) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", url);
+          xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+          xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable && onProgress) onProgress(event.loaded / event.total);
+          };
+          xhr.onload = () => {
+            let data = {};
+            try { data = JSON.parse(xhr.responseText || "{}"); } catch { /* ignore */ }
+            if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+            else reject(new Error(data.error || "上传失败"));
+          };
+          xhr.onerror = () => reject(new Error("网络错误，上传失败"));
+          xhr.send(file);
+        });
+      }
+
+      const videoInput = $("#new-video");
+      const uploadBtn = $("#upload-btn");
+      const uploadMsg = $("#upload-msg");
+      const uploadProgress = $("#upload-progress");
+
+      videoInput.addEventListener("change", () => {
+        const file = videoInput.files && videoInput.files[0];
+        const label = $("#pick-label");
+        if (!file) { label.textContent = "还没有选择文件（MP4 / MOV / WebM）"; uploadBtn.disabled = true; return; }
+        const size = file.size > 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+        label.textContent = `${file.name || "已选视频"} · ${size}`;
+        uploadBtn.disabled = false;
+        uploadMsg.textContent = "";
+      });
+
+      uploadBtn.addEventListener("click", async () => {
+        const file = videoInput.files && videoInput.files[0];
+        if (!file) return;
+        const caption = $("#new-caption").value.trim();
+        const date = $("#new-date").value.trim();
+        const params = new URLSearchParams();
+        if (caption) params.set("caption", caption);
+        if (date) params.set("date", date);
+        uploadBtn.disabled = true;
+        uploadProgress.classList.remove("hidden");
+        const bar = uploadProgress.querySelector("i");
+        if (bar) bar.style.width = "0%";
+        uploadMsg.textContent = "正在上传…";
+        uploadMsg.className = "msg";
+        try {
+          await uploadWithProgress(`/api/clips?${params.toString()}`, file, (ratio) => {
+            if (bar) bar.style.width = `${Math.round(ratio * 100)}%`;
+            uploadMsg.textContent = `正在上传… ${Math.round(ratio * 100)}%（较大视频还会转码）`;
+          });
+          uploadMsg.textContent = "上传完成";
+          uploadMsg.className = "msg ok";
+          videoInput.value = "";
+          $("#new-caption").value = "";
+          $("#new-date").value = "";
+          $("#pick-label").textContent = "还没有选择文件（MP4 / MOV / WebM）";
+          uploadBtn.disabled = true;
+          refreshBuild();
+          await load();
+          toast("视频已上传");
+        } catch (error) {
+          uploadMsg.textContent = error.message || "上传失败";
+          uploadMsg.className = "msg err";
+          toast(error.message || "上传失败", true);
+        } finally {
+          uploadBtn.disabled = !(videoInput.files && videoInput.files[0]);
+          setTimeout(() => uploadProgress.classList.add("hidden"), 700);
+        }
+      });
+
+      document.addEventListener("click", async (event) => {
+        const expand = event.target.closest("[data-expand]");
+        if (expand) { $$("details.fold").forEach((d) => (d.open = true)); return; }
+        const collapse = event.target.closest("[data-collapse]");
+        if (collapse) { $$("details.fold").forEach((d) => (d.open = false)); return; }
+        const card = event.target.closest("details.fold");
+        if (!card) return;
+        const id = card.dataset.id;
+        const clip = clips.find((entry) => entry.id === id);
+
+        if (event.target.closest("[data-play]")) {
+          if (!clip) return;
+          const dialog = $("#player");
+          const video = $("#player-video");
+          video.src = clip.src;
+          video.poster = clip.poster || "";
+          $("#player-caption").textContent = clip.caption || "";
+          if (typeof dialog.showModal === "function") dialog.showModal();
+          else dialog.setAttribute("open", "");
+          video.play().catch(() => {});
+          return;
+        }
+
+        if (event.target.closest("[data-save]")) {
+          const button = event.target.closest("[data-save]");
+          const msg = $("[data-msg]", card);
+          button.disabled = true;
+          msg.textContent = "保存中…";
+          msg.className = "msg";
+          try {
+            const response = await fetch(`/api/clips?id=${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ caption: $("[data-caption]", card).value, date: $("[data-date]", card).value }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "保存失败");
+            if (data.clip && clip) {
+              clip.caption = data.clip.caption;
+              clip.date = data.clip.date;
+            }
+            const title = $(".sum-title", card);
+            if (title) title.textContent = (clip && clip.caption) || "未命名片段";
+            const meta = $(".clip-meta", card);
+            if (meta) meta.textContent = (clip && clip.date) || "未填日期";
+            msg.textContent = "已保存";
+            msg.className = "msg ok";
+            refreshBuild();
+            toast("已保存");
+          } catch (error) {
+            msg.textContent = error.message || "保存失败";
+            msg.className = "msg err";
+          } finally { button.disabled = false; }
+          return;
+        }
+
+        if (event.target.closest("[data-delete]")) {
+          if (!window.confirm("删除这段视频？删除后无法恢复。")) return;
+          const button = event.target.closest("[data-delete]");
+          button.disabled = true;
+          try {
+            const response = await fetch(`/api/clips?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+            if (!response.ok) throw new Error("删除失败");
+            refreshBuild();
+            await load();
+            toast("已删除");
+          } catch (error) {
+            button.disabled = false;
+            toast(error.message || "删除失败", true);
+          }
+        }
+      });
+
+      const player = $("#player");
+      const playerVideo = $("#player-video");
+      const closePlayer = () => {
+        playerVideo.pause();
+        playerVideo.removeAttribute("src");
+        playerVideo.load();
+        if (typeof player.close === "function") player.close();
+        else player.removeAttribute("open");
+      };
+      $("#player-close").addEventListener("click", closePlayer);
+      player.addEventListener("click", (event) => { if (event.target === player) closePlayer(); });
+      player.addEventListener("close", () => { playerVideo.pause(); });
+      player.addEventListener("cancel", () => { playerVideo.pause(); });
+
+      load().catch(() => toast("读取视频列表失败，请刷新重试", true));
+    </script>
+  </body>
+</html>
