@@ -1048,7 +1048,13 @@ function editorNavHtml(active) {
   const logout = auth.required
     ? `<button class="ed-logout" type="button" id="ed-logout">退出分享</button>`
     : "";
-  return `<div class="ed-nav">${links}${site}${logout}</div>`;
+  // 编辑台专属署名：只注入编辑页，不进入年度册构建产物。
+  const makerMark =
+    `<span class="ed-maker-mark${STANDALONE ? " ed-maker-mark-end" : ""}" role="note"` +
+    ` aria-label="网页由小白 · 公众号：小白的AI工具箱制作。原创不易，请勿倒卖。">` +
+    `<span class="ed-maker-source">网页由小白 · 公众号：小白的AI工具箱制作</span>` +
+    `<span class="ed-maker-oath">原创不易，请勿倒卖</span></span>`;
+  return `<div class="ed-nav">${links}${site}${logout}${makerMark}</div>`;
 }
 
 function injectEditorChrome(html, active) {

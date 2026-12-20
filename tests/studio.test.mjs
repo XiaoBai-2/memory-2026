@@ -226,6 +226,26 @@ test("protected editor + preview end to end", async () => {
     assert.match(text, /id="ed-logout"/);
     assert.match(text, /window\.__EDITOR_SHARED__=true/);
 
+    // 编辑台六页都带创作者署名；只注入编辑台，不改公开年度册内容。
+    for (const route of ["/", "/music", "/answers", "/upload", "/videos", "/organize"]) {
+      response = await fetch(`${editorBase}${route}`, {
+        headers: { cookie, accept: "text/html" },
+        redirect: "manual",
+      });
+      assert.equal(response.status, 200, `${route} 应能打开`);
+      const page = await response.text();
+      assert.match(page, /class="ed-maker-mark(?: ed-maker-mark-end)?"/, `${route} 应包含编辑台署名`);
+      assert.match(page, /网页由小白 · 公众号：小白的AI工具箱制作/);
+      assert.match(page, /原创不易，请勿倒卖/);
+      assert.equal((page.match(/class="ed-maker-oath"/g) ?? []).length, 1, `${route} 署名只出现一次`);
+    }
+    const navCss = await (await fetch(`${editorBase}/editor-nav.css`)).text();
+    assert.match(navCss, /\.ed-nav \.ed-maker-mark/);
+    assert.match(navCss, /\.ed-maker-oath/);
+    // 手机端导航横向滚动时，独立离线编辑台的署名仍须贴在右侧可见。
+    assert.match(navCss, /@media \(max-width: 720px\)/);
+    assert.match(navCss, /\.ed-nav \.ed-maker-mark-end\s*\{[^}]*position: sticky;[^}]*right: 0;/);
+
     // 解锁状态跨端口共用；预览的 SPA 深链接、Range 与路径越界都符合预期。
     response = await fetch(`${previewBase}/`, { headers: { cookie } });
     assert.equal(response.status, 200);

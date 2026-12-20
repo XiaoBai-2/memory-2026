@@ -91,6 +91,30 @@
 .ed-nav .ed-logout:hover { color: #7d2a35; background: rgba(125, 42, 53, 0.07); }
 .ed-nav .ed-logout:focus-visible { outline: 2px solid #7d2a35; outline-offset: -2px; }
 
+/* 编辑台统一角落署名（由服务端注入，只存在于编辑台，不进入年度册）。 */
+.ed-nav .ed-maker-mark {
+  flex: none;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 14px;
+  padding: 3px 2px 3px 14px;
+  border-left: 1px solid rgba(125, 42, 53, 0.16);
+  font-family: "Source Han Sans SC", "Noto Sans SC", "Source Han Sans CN", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-align: right;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ed-nav .ed-maker-mark-end { margin-left: auto; }
+.ed-nav .ed-maker-source { color: #6e6e73; }
+.ed-nav .ed-maker-oath { color: #7d2a35; font-weight: 600; letter-spacing: 0.05em; }
+
 /* 旧照片上传页 / 整理页：让原来的 sticky 标题栏落在统一顶栏下面 */
 body.ed-page-photos .top { top: var(--ednav-h) !important; }
 /* 整理页自带整页布局，顶栏留在文档流里 */
@@ -110,5 +134,20 @@ body.ed-page-organize .ed-nav { position: relative; }
     font-size: 12.5px;
     background: #ffffff;
     box-shadow: -10px 0 12px -8px rgba(0, 0, 0, 0.12);
+  }
+  /* 独立离线编辑台没有“打开年度册 / 退出”按钮，署名贴在导航右侧，
+     不随横向滚动的栏目滑走。 */
+  .ed-nav .ed-maker-mark-end {
+    position: sticky;
+    right: 0;
+    align-self: stretch;
+    justify-content: center;
+    margin-left: auto;
+    padding: 0 2px 0 10px;
+    border-left: 0;
+    background: #ffffff;
+    box-shadow: -12px 0 14px -10px rgba(0, 0, 0, 0.16);
+    font-size: 9.5px;
+    line-height: 1.42;
   }
 }

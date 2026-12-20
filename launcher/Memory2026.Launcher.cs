@@ -320,6 +320,17 @@ namespace Memory2026Offline
             _exitButton.Font = UiFont(9.5f);
             _exitButton.Click += delegate { Close(); };
 
+            Label maker = new Label();
+            maker.AutoSize = false;
+            maker.Text = "网页由小白 · 公众号：小白的AI工具箱制作 · 原创不易，请勿倒卖";
+            maker.Font = UiFont(8.8f);
+            maker.ForeColor = Hex("#8C817A");
+            maker.TextAlign = ContentAlignment.MiddleCenter;
+            maker.Location = new Point(40, 660);
+            maker.Size = new Size(840, 20);
+            maker.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(maker);
+
             SetBusy(true);
             UpdateButtons();
         }
