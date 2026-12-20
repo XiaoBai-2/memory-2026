@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -59,18 +60,404 @@ namespace Memory2026Offline
         }
     }
 
+    // 启动窗口沿用编辑台的视觉语言：浅灰底、白色圆角卡片、酒红主按钮与灰色辅助文字。
+    // 这里全部是自绘的 WinForms 控件，不引入任何第三方界面库，也不依赖 WebView2。
+    internal static class LauncherPaint
+    {
+        internal static Color Hex(string value)
+        {
+            return ColorTranslator.FromHtml(value);
+        }
+
+        internal static GraphicsPath RoundRect(RectangleF bounds, float radius)
+        {
+            GraphicsPath path = new GraphicsPath();
+            if (radius <= 0) { path.AddRectangle(bounds); return path; }
+            float diameter = Math.Min(Math.Min(radius * 2f, bounds.Width), bounds.Height);
+            RectangleF arc = new RectangleF(bounds.X, bounds.Y, diameter, diameter);
+            path.AddArc(arc, 180, 90);
+            arc.X = bounds.Right - diameter;
+            path.AddArc(arc, 270, 90);
+            arc.Y = bounds.Bottom - diameter;
+            path.AddArc(arc, 0, 90);
+            arc.X = bounds.Left;
+            path.AddArc(arc, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+    }
+
+    internal sealed class ModernButton : Button
+    {
+        private static readonly Color Wine = Color.FromArgb(125, 42, 53);
+        private static readonly Color WineHover = Color.FromArgb(103, 34, 44);
+        private static readonly Color WinePressed = Color.FromArgb(86, 29, 38);
+        private static readonly Color Ink = Color.FromArgb(29, 29, 31);
+        private static readonly Color Muted = Color.FromArgb(110, 110, 115);
+        private static readonly Color SecondaryLine = Color.FromArgb(210, 210, 215);
+        private static readonly Color DisabledInk = Color.FromArgb(174, 168, 166);
+        private static readonly Color DisabledLine = Color.FromArgb(229, 229, 234);
+        private static readonly Color DisabledWine = Color.FromArgb(206, 187, 191);
+
+        internal bool Primary;
+        internal bool Ghost;
+        internal Color SurfaceColor = Color.FromArgb(245, 245, 247);
+        private bool _hover;
+        private bool _pressed;
+
+        internal ModernButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            FlatStyle = FlatStyle.Flat;
+            FlatAppearance.BorderSize = 0;
+            UseVisualStyleBackColor = false;
+            Cursor = Cursors.Hand;
+            TabStop = true;
+            BackColor = SurfaceColor;
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hover = true;
+            Invalidate();
+            base.OnMouseEnter(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hover = false;
+            _pressed = false;
+            Invalidate();
+            base.OnMouseLeave(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs mevent)
+        {
+            if (mevent.Button == MouseButtons.Left) _pressed = true;
+            Invalidate();
+            base.OnMouseDown(mevent);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs mevent)
+        {
+            _pressed = false;
+            Invalidate();
+            base.OnMouseUp(mevent);
+        }
+
+        protected override void OnMouseCaptureChanged(EventArgs e)
+        {
+            if (!Capture) _pressed = false;
+            Invalidate();
+            base.OnMouseCaptureChanged(e);
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) { _pressed = true; Invalidate(); }
+            base.OnKeyDown(e);
+        }
+
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            _pressed = false;
+            Invalidate();
+            base.OnKeyUp(e);
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            _hover = false;
+            _pressed = false;
+            Invalidate();
+            base.OnEnabledChanged(e);
+        }
+
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { _pressed = false; Invalidate(); base.OnLostFocus(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(SurfaceColor);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+            RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            float radius = Height / 2f;
+            using (GraphicsPath path = LauncherPaint.RoundRect(rect, radius))
+            {
+                if (Primary)
+                {
+                    Color fill = !Enabled ? DisabledWine : (_pressed ? WinePressed : (_hover ? WineHover : Wine));
+                    using (SolidBrush brush = new SolidBrush(fill)) g.FillPath(brush, path);
+                }
+                else if (Ghost)
+                {
+                    Color fill = _pressed ? Color.FromArgb(241, 235, 236) : Color.FromArgb(246, 241, 242);
+                    if ((_hover || _pressed) && Enabled)
+                    {
+                        using (SolidBrush brush = new SolidBrush(fill)) g.FillPath(brush, path);
+                    }
+                }
+                else
+                {
+                    Color fill = !Enabled ? CardColor() : (_pressed ? Color.FromArgb(242, 242, 244) : (_hover ? Color.FromArgb(250, 250, 252) : CardColor()));
+                    Color border = !Enabled ? DisabledLine : (_hover ? Color.FromArgb(184, 184, 191) : SecondaryLine);
+                    using (SolidBrush brush = new SolidBrush(fill)) g.FillPath(brush, path);
+                    using (Pen pen = new Pen(border, 1f)) g.DrawPath(pen, path);
+                }
+
+                if (Focused && ShowFocusCues)
+                {
+                    RectangleF focusRect = new RectangleF(4f, 4f, Math.Max(1f, Width - 8f), Math.Max(1f, Height - 8f));
+                    using (GraphicsPath focusPath = LauncherPaint.RoundRect(focusRect, Math.Max(2f, radius - 4f)))
+                    using (Pen focusPen = new Pen(Primary ? Color.FromArgb(190, 255, 255, 255) : Color.FromArgb(150, 125, 42, 53), 1f))
+                    {
+                        focusPen.DashStyle = DashStyle.Dot;
+                        g.DrawPath(focusPen, focusPath);
+                    }
+                }
+            }
+
+            Color textColor;
+            if (!Enabled) textColor = DisabledInk;
+            else if (Primary) textColor = Color.White;
+            else if (Ghost) textColor = _hover ? Wine : Muted;
+            else textColor = Ink;
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(0, 0, Width, Height), textColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+        }
+
+        private static Color CardColor() { return Color.FromArgb(255, 255, 255); }
+    }
+
+    internal sealed class RoundedPanel : Panel
+    {
+        internal readonly Color FillColor;
+        internal readonly Color BorderColor;
+        internal readonly float Radius;
+
+        internal RoundedPanel(Color surface, Color fill, Color border, float radius)
+        {
+            BackColor = surface;
+            FillColor = fill;
+            BorderColor = border;
+            Radius = radius;
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            RectangleF bounds = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            using (GraphicsPath path = LauncherPaint.RoundRect(bounds, Radius))
+            {
+                using (SolidBrush brush = new SolidBrush(FillColor)) g.FillPath(brush, path);
+                using (Pen pen = new Pen(BorderColor, 1f)) g.DrawPath(pen, path);
+            }
+            base.OnPaint(e);
+        }
+    }
+
+    internal sealed class TopBarPanel : Panel
+    {
+        internal TopBarPanel()
+        {
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            using (Pen pen = new Pen(Color.FromArgb(229, 229, 234), 1f))
+            {
+                e.Graphics.DrawLine(pen, 0, Height - 1, Width, Height - 1);
+            }
+        }
+    }
+
+    internal sealed class StatusDot : Control
+    {
+        internal StatusDot()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            TabStop = false;
+        }
+
+        protected override void OnForeColorChanged(EventArgs e)
+        {
+            Invalidate();
+            base.OnForeColorChanged(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float size = 8f;
+            using (SolidBrush brush = new SolidBrush(ForeColor))
+            {
+                g.FillEllipse(brush, (Width - size) / 2f, (Height - size) / 2f, size, size);
+            }
+        }
+    }
+
+    // 顶部“仅保存在这台电脑”徽章。圆角、圆点和文字全部自绘，
+    // 不叠放带矩形底色的子控件，避免白色方块盖住圆角。
+    internal sealed class LocalBadge : Control
+    {
+        private readonly Font _font;
+        private readonly Color _textColor;
+        private static readonly Color DotColor = Color.FromArgb(36, 138, 61);
+
+        internal LocalBadge(Color surface, Color textColor)
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = surface;
+            _textColor = textColor;
+            TabStop = false;
+            _font = new Font("Microsoft YaHei UI", 8.6f, FontStyle.Regular, GraphicsUnit.Point);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            RectangleF bounds = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            using (GraphicsPath path = LauncherPaint.RoundRect(bounds, 16f))
+            {
+                using (SolidBrush brush = new SolidBrush(Color.White)) g.FillPath(brush, path);
+                using (Pen pen = new Pen(Color.FromArgb(229, 229, 234), 1f)) g.DrawPath(pen, path);
+            }
+            using (SolidBrush brush = new SolidBrush(DotColor))
+                g.FillEllipse(brush, 15f, (Height - 8f) / 2f, 8f, 8f);
+            TextRenderer.DrawText(g, "仅保存在这台电脑", _font,
+                new Rectangle(32, 0, Width - 38, Height), _textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _font.Dispose();
+            base.Dispose(disposing);
+        }
+    }
+
+    internal sealed class SealMark : Control
+    {
+        private readonly Font _font;
+
+        internal SealMark()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = Color.White;
+            TabStop = false;
+            _font = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold, GraphicsUnit.Point);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath path = LauncherPaint.RoundRect(new RectangleF(0, 0, Width, Height), 7f))
+            using (SolidBrush brush = new SolidBrush(Color.FromArgb(125, 42, 53)))
+                g.FillPath(brush, path);
+            TextRenderer.DrawText(g, "年", _font, new Rectangle(0, 0, Width, Height), Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _font.Dispose();
+            base.Dispose(disposing);
+        }
+    }
+
+    internal sealed class ActivityBar : Control
+    {
+        private readonly System.Windows.Forms.Timer _timer;
+        private float _offset = -100f;
+
+        internal ActivityBar()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            TabStop = false;
+            BackColor = Color.White;
+            _timer = new System.Windows.Forms.Timer();
+            _timer.Interval = 24;
+            _timer.Tick += delegate
+            {
+                float barWidth = Math.Min(110f, Math.Max(42f, Width * 0.14f));
+                _offset += 7f;
+                if (_offset > Width) _offset = -barWidth;
+                Invalidate();
+            };
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (Visible) _timer.Start(); else _timer.Stop();
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float height = Math.Max(2f, Height);
+            using (SolidBrush track = new SolidBrush(Color.FromArgb(236, 236, 239)))
+                g.FillRectangle(track, 0, 0, Width, height);
+            if (!Visible) return;
+            float barWidth = Math.Min(110f, Math.Max(42f, Width * 0.14f));
+            using (GraphicsPath path = LauncherPaint.RoundRect(new RectangleF(_offset, 0, barWidth, height), height / 2f))
+            using (SolidBrush mover = new SolidBrush(Color.FromArgb(125, 42, 53)))
+                g.FillPath(mover, path);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _timer.Stop();
+                _timer.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+
     internal sealed class LauncherForm : Form
     {
         private const string AppVersion = "1.0.0";
-        private const string Wine = "#6D2432";
-        private const string WineHover = "#57202B";
-        private const string Ink = "#2B211F";
-        private const string Muted = "#716762";
-        private const string Page = "#F7F3ED";
+        private const string Wine = "#7D2A35";
+        private const string Ink = "#1D1D1F";
+        private const string Muted = "#6E6E73";
+        private const string Faint = "#86868B";
+        private const string Page = "#F5F5F7";
         private const string Card = "#FFFFFF";
-        private const string Line = "#E5DDD2";
-        private const string OkGreen = "#2B6B4F";
-        private const string ErrRed = "#A73937";
+        private const string Line = "#D2D2D7";
+        private const string LineSoft = "#E5E5EA";
+        private const string OkGreen = "#248A3D";
+        private const string ErrRed = "#D70015";
 
         private readonly bool _noBrowser;
         private readonly string _baseDir;
@@ -95,18 +482,18 @@ namespace Memory2026Offline
         private bool _starting;
         private bool _closing;
 
-        private Label _statusIcon;
+        private StatusDot _statusIcon;
         private Label _statusTitle;
         private Label _statusDetail;
-        private Panel _statusPanel;
-        private ProgressBar _progress;
-        private Button _editButton;
-        private Button _previewButton;
-        private Button _exportButton;
-        private Button _backupButton;
-        private Button _folderButton;
-        private Button _restoreButton;
-        private Button _exitButton;
+        private RoundedPanel _statusPanel;
+        private ActivityBar _progress;
+        private ModernButton _editButton;
+        private ModernButton _previewButton;
+        private ModernButton _exportButton;
+        private ModernButton _backupButton;
+        private ModernButton _folderButton;
+        private ModernButton _restoreButton;
+        private ModernButton _exitButton;
         private LinkLabel _logLink;
         private Label _versionLabel;
 
@@ -161,23 +548,16 @@ namespace Memory2026Offline
             return ColorTranslator.FromHtml(value);
         }
 
-        private Button MakeButton(string text, int x, int y, int width, int height, bool primary, bool secondary = false)
+        private ModernButton MakeButton(string text, int x, int y, int width, int height, bool primary, bool secondary = false)
         {
-            Button b = new Button();
+            ModernButton b = new ModernButton();
             b.Text = text;
-            b.Font = UiFont(11f, primary);
+            b.Font = UiFont(primary ? 10.6f : 10f, primary);
             b.Location = new Point(x, y);
             b.Size = new Size(width, height);
-            b.FlatStyle = FlatStyle.Flat;
-            b.FlatAppearance.BorderSize = secondary ? 1 : 0;
-            b.FlatAppearance.BorderColor = Hex(Line);
-            b.BackColor = primary ? Hex(Wine) : Hex(Card);
-            b.ForeColor = primary ? Color.White : Hex(Ink);
-            b.Cursor = Cursors.Hand;
-            b.TabStop = true;
-            b.UseVisualStyleBackColor = false;
-            b.FlatAppearance.MouseOverBackColor = primary ? Hex(WineHover) : Color.FromArgb(245, 240, 233);
-            b.FlatAppearance.MouseDownBackColor = primary ? Hex("#45151D") : Color.FromArgb(238, 230, 221);
+            b.Primary = primary;
+            b.Ghost = false;
+            b.SurfaceColor = Hex(Page);
             b.Visible = true;
             Controls.Add(b);
             return b;
@@ -186,148 +566,201 @@ namespace Memory2026Offline
         private void BuildUi()
         {
             Text = "年度记忆 · 离线工作台";
-            ClientSize = new Size(920, 690);
-            MinimumSize = new Size(940, 750);
+            ClientSize = new Size(960, 784);
+            MinimumSize = new Size(980, 850);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Hex(Page);
             ForeColor = Hex(Ink);
             Font = UiFont(10f);
             MaximizeBox = false;
 
+            // 顶栏：白底、底部细线、左侧印章与栏目名、右侧本地保存提示。
+            TopBarPanel topBar = new TopBarPanel();
+            topBar.Location = new Point(0, 0);
+            topBar.Size = new Size(960, 64);
+            topBar.BackColor = Color.White;
+            topBar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(topBar);
+
+            SealMark seal = new SealMark();
+            seal.Location = new Point(40, 15);
+            seal.Size = new Size(34, 34);
+            topBar.Controls.Add(seal);
+
+            Label brand = new Label();
+            brand.AutoSize = true;
+            brand.Text = "年度记忆";
+            brand.Font = UiFont(13.5f, true);
+            brand.ForeColor = Hex(Ink);
+            brand.BackColor = Color.White;
+            brand.Location = new Point(86, 11);
+            topBar.Controls.Add(brand);
+
+            Label brandSub = new Label();
+            brandSub.AutoSize = true;
+            brandSub.Text = "离线工作台";
+            brandSub.Font = UiFont(8.6f);
+            brandSub.ForeColor = Hex(Faint);
+            brandSub.BackColor = Color.White;
+            brandSub.Location = new Point(88, 36);
+            topBar.Controls.Add(brandSub);
+
+            LocalBadge localPill = new LocalBadge(Hex(Page), Hex(Muted));
+            localPill.Location = new Point(740, 16);
+            localPill.Size = new Size(180, 32);
+            localPill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            topBar.Controls.Add(localPill);
+
+            // 标题区：延续编辑台的留白和字号层级。
             Label kicker = new Label();
             kicker.AutoSize = true;
             kicker.Text = "A YEAR OF YOUR OWN";
-            kicker.Font = UiFont(8.5f, true);
-            kicker.ForeColor = Hex("#A1846C");
-            kicker.Location = new Point(40, 26);
+            kicker.Font = UiFont(8.2f, true);
+            kicker.ForeColor = Hex(Wine);
+            kicker.Location = new Point(42, 92);
             Controls.Add(kicker);
 
             Label title = new Label();
             title.AutoSize = true;
-            title.Text = "年度记忆 · 离线工作台";
+            title.Text = "把这一年，做成你的网页。";
             title.Font = UiFont(25f, true);
             title.ForeColor = Hex(Ink);
-            title.Location = new Point(36, 48);
+            title.Location = new Point(38, 114);
             Controls.Add(title);
 
             Label lede = new Label();
             lede.AutoSize = false;
             lede.Text = "把今年的照片、声音和回答，做成只属于你的网页。不用安装其他软件，也不用会写代码。";
-            lede.Font = UiFont(10.5f);
+            lede.Font = UiFont(10.3f);
             lede.ForeColor = Hex(Muted);
-            lede.Location = new Point(40, 102);
-            lede.Size = new Size(830, 30);
+            lede.Location = new Point(42, 168);
+            lede.Size = new Size(860, 28);
             Controls.Add(lede);
 
-            _statusPanel = new Panel();
-            _statusPanel.Location = new Point(40, 146);
-            _statusPanel.Size = new Size(840, 82);
-            _statusPanel.BackColor = Color.FromArgb(248, 243, 234);
-            _statusPanel.BorderStyle = BorderStyle.FixedSingle;
+            // 状态卡片。
+            _statusPanel = new RoundedPanel(Hex(Page), Color.White, Hex(LineSoft), 18f);
+            _statusPanel.Location = new Point(40, 210);
+            _statusPanel.Size = new Size(880, 96);
             Controls.Add(_statusPanel);
 
-            _statusIcon = new Label();
-            _statusIcon.AutoSize = true;
-            _statusIcon.Text = "●";
-            _statusIcon.Font = UiFont(13f);
+            _statusIcon = new StatusDot();
+            _statusIcon.BackColor = Color.White;
             _statusIcon.ForeColor = Hex("#B79568");
-            _statusIcon.Location = new Point(20, 24);
+            _statusIcon.Location = new Point(24, 26);
+            _statusIcon.Size = new Size(14, 14);
             _statusPanel.Controls.Add(_statusIcon);
 
             _statusTitle = new Label();
             _statusTitle.AutoSize = true;
             _statusTitle.Text = "正在准备离线工作区…";
-            _statusTitle.Font = UiFont(12f, true);
+            _statusTitle.Font = UiFont(11.5f, true);
             _statusTitle.ForeColor = Hex(Ink);
-            _statusTitle.Location = new Point(52, 15);
+            _statusTitle.BackColor = Color.White;
+            _statusTitle.Location = new Point(49, 20);
             _statusPanel.Controls.Add(_statusTitle);
 
             _statusDetail = new Label();
             _statusDetail.AutoSize = false;
             _statusDetail.Text = "第一次打开需要几十秒，请稍等。";
-            _statusDetail.Font = UiFont(9f);
+            _statusDetail.Font = UiFont(9.2f);
             _statusDetail.ForeColor = Hex(Muted);
-            _statusDetail.Location = new Point(53, 44);
-            _statusDetail.Size = new Size(765, 28);
+            _statusDetail.BackColor = Color.White;
+            _statusDetail.Location = new Point(50, 49);
+            _statusDetail.Size = new Size(806, 26);
             _statusPanel.Controls.Add(_statusDetail);
 
-            _progress = new ProgressBar();
-            _progress.Location = new Point(40, 234);
-            _progress.Size = new Size(840, 5);
-            _progress.Style = ProgressBarStyle.Marquee;
-            _progress.MarqueeAnimationSpeed = 24;
+            _progress = new ActivityBar();
+            _progress.Location = new Point(24, 87);
+            _progress.Size = new Size(832, 3);
+            _progress.BackColor = Color.White;
             _progress.Visible = false;
-            Controls.Add(_progress);
+            _statusPanel.Controls.Add(_progress);
 
-            _editButton = MakeButton("打开编辑台，开始填写", 40, 256, 410, 58, true);
+            // 主操作：并排两个药丸形按钮。
+            _editButton = MakeButton("打开编辑台，开始填写", 40, 328, 432, 54, true);
             _editButton.Click += delegate { OpenBrowser(_editorUrl, "编辑台还在准备，请稍等。"); };
-            _previewButton = MakeButton("查看网页效果", 470, 256, 410, 58, false, true);
+            _previewButton = MakeButton("查看网页效果", 488, 328, 432, 54, false, true);
             _previewButton.Click += async delegate { await OpenSiteAsync(); };
 
             Label section = new Label();
             section.AutoSize = true;
             section.Text = "完成之后";
-            section.Font = UiFont(10f, true);
-            section.ForeColor = Hex(Muted);
-            section.Location = new Point(42, 344);
+            section.Font = UiFont(9.6f, true);
+            section.ForeColor = Hex(Faint);
+            section.Location = new Point(42, 414);
             Controls.Add(section);
 
-            _exportButton = MakeButton("导出一个独立网页", 40, 374, 410, 52, false, true);
+            RoundedPanel actions = new RoundedPanel(Hex(Page), Color.White, Hex(LineSoft), 18f);
+            actions.Location = new Point(40, 442);
+            actions.Size = new Size(880, 152);
+            Controls.Add(actions);
+
+            _exportButton = MakeButton("导出一个独立网页", 24, 18, 400, 48, false, true);
+            _exportButton.SurfaceColor = Color.White;
             _exportButton.Click += async delegate { await ExportSiteAsync(); };
-            _backupButton = MakeButton("备份我的内容（ZIP）", 470, 374, 410, 52, false, true);
+            actions.Controls.Add(_exportButton);
+
+            _backupButton = MakeButton("备份我的内容（ZIP）", 456, 18, 400, 48, false, true);
+            _backupButton.SurfaceColor = Color.White;
             _backupButton.Click += async delegate { await BackupAsync(); };
-            _folderButton = MakeButton("打开数据文件夹", 40, 436, 410, 46, false, true);
+            actions.Controls.Add(_backupButton);
+
+            _folderButton = MakeButton("打开数据文件夹", 24, 80, 400, 44, false, true);
+            _folderButton.SurfaceColor = Color.White;
             _folderButton.Click += delegate { OpenFolder(); };
-            _restoreButton = MakeButton("从备份恢复…", 470, 436, 410, 46, false, true);
+            actions.Controls.Add(_folderButton);
+
+            _restoreButton = MakeButton("从备份恢复…", 456, 80, 400, 44, false, true);
+            _restoreButton.SurfaceColor = Color.White;
             _restoreButton.Click += async delegate { await RestoreAsync(); };
+            actions.Controls.Add(_restoreButton);
 
             Label tip = new Label();
             tip.AutoSize = false;
-            tip.Text = "你的文字、照片和视频只保存在这台电脑上。只有你主动导出并上传，别人才会看到。\n“导出网页”给你成品网站；“备份内容”给你以后换电脑或误删时恢复用的压缩包。";
-            tip.Font = UiFont(9.2f);
+            tip.Text = "你的文字、照片和视频只保存在这台电脑上。只有你主动导出并上传，别人才会看到。\r\n“导出网页”给你成品网站；“备份内容”给你以后换电脑或误删时恢复用的压缩包。";
+            tip.Font = UiFont(9f);
             tip.ForeColor = Hex(Muted);
-            tip.Location = new Point(42, 506);
-            tip.Size = new Size(838, 50);
+            tip.Location = new Point(42, 612);
+            tip.Size = new Size(878, 48);
             Controls.Add(tip);
 
-            Label rule = new Label();
-            rule.BorderStyle = BorderStyle.Fixed3D;
-            rule.AutoSize = false;
-            rule.Location = new Point(40, 584);
-            rule.Size = new Size(840, 2);
+            Panel rule = new Panel();
+            rule.BackColor = Hex(LineSoft);
+            rule.Location = new Point(42, 684);
+            rule.Size = new Size(876, 1);
             Controls.Add(rule);
 
             _versionLabel = new Label();
             _versionLabel.AutoSize = false;
             _versionLabel.Text = "离线版 v" + AppVersion + " · 数据只在本机";
-            _versionLabel.Font = UiFont(8.8f);
-            _versionLabel.ForeColor = Hex("#8C817A");
-            _versionLabel.Location = new Point(42, 604);
-            _versionLabel.Size = new Size(520, 24);
+            _versionLabel.Font = UiFont(8.6f);
+            _versionLabel.ForeColor = Hex(Faint);
+            _versionLabel.Location = new Point(42, 700);
+            _versionLabel.Size = new Size(250, 24);
             Controls.Add(_versionLabel);
 
             _logLink = new LinkLabel();
             _logLink.AutoSize = true;
             _logLink.Text = "查看诊断日志";
-            _logLink.Font = UiFont(8.8f);
+            _logLink.Font = UiFont(8.6f);
             _logLink.LinkColor = Hex(Muted);
             _logLink.ActiveLinkColor = Hex(Wine);
-            _logLink.Location = new Point(42, 638);
+            _logLink.Location = new Point(286, 702);
             _logLink.Click += delegate { OpenPath(_logPath, "还没有诊断日志。"); };
             Controls.Add(_logLink);
 
-            _exitButton = MakeButton("退出", 790, 616, 90, 36, false, true);
-            _exitButton.Font = UiFont(9.5f);
+            _exitButton = MakeButton("退出", 824, 696, 94, 36, false, true);
+            _exitButton.Font = UiFont(9.2f);
             _exitButton.Click += delegate { Close(); };
 
             Label maker = new Label();
             maker.AutoSize = false;
-            maker.Text = "网页由小白 · 公众号：小白的AI工具箱制作 · 原创不易，请勿倒卖";
-            maker.Font = UiFont(8.8f);
-            maker.ForeColor = Hex("#8C817A");
+            maker.Text = "网页由小白 · 公众号：小白的AI工具箱制作";
+            maker.Font = UiFont(8.4f);
+            maker.ForeColor = Hex(Faint);
             maker.TextAlign = ContentAlignment.MiddleCenter;
-            maker.Location = new Point(40, 660);
-            maker.Size = new Size(840, 20);
+            maker.Location = new Point(40, 748);
+            maker.Size = new Size(880, 20);
             maker.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             Controls.Add(maker);
 
@@ -380,13 +813,12 @@ namespace Memory2026Offline
             _folderButton.Enabled = !_busy && !_stopping;
             _restoreButton.Enabled = idle;
             _exitButton.Enabled = true;
-            _editButton.BackColor = idle ? Hex(Wine) : Color.FromArgb(180, 158, 154);
-            _editButton.ForeColor = Color.White;
-            _previewButton.ForeColor = idle ? Hex(Ink) : Color.FromArgb(160, 150, 142);
-            _exportButton.ForeColor = idle ? Hex(Ink) : Color.FromArgb(160, 150, 142);
-            _backupButton.ForeColor = idle ? Hex(Ink) : Color.FromArgb(160, 150, 142);
-            _folderButton.ForeColor = (!_busy && !_stopping) ? Hex(Ink) : Color.FromArgb(160, 150, 142);
-            _restoreButton.ForeColor = idle ? Hex(Ink) : Color.FromArgb(160, 150, 142);
+            _editButton.Invalidate();
+            _previewButton.Invalidate();
+            _exportButton.Invalidate();
+            _backupButton.Invalidate();
+            _folderButton.Invalidate();
+            _restoreButton.Invalidate();
         }
 
         // ------------------------------------------------------------------ 日志

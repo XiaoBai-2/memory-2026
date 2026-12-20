@@ -191,6 +191,10 @@ test("首次同步复制完整程序；升级只改程序，保留文字和上�
   write(app, "public/photos/seed.jpg", "new-template-seed");
   write(app, "public/covers/cover.jpg", "new-template-cover");
   fs.rmSync(path.join(app, "scripts", "postbuild.mjs"));
+  // Windows 上从旧安装包复制的程序文件可能带只读位；同时模拟只读的源文件，
+  // 升级必须能覆盖，且复制后要恢复可写，下一次升级才不会再次 EPERM。
+  fs.chmodSync(path.join(workspace, "scripts", "build.mjs"), 0o444);
+  fs.chmodSync(path.join(app, "README.md"), 0o444);
 
   const updated = syncWorkspace({ appDir: app, workspaceDir: workspace, log });
   assert.equal(updated.updated, true);
@@ -202,6 +206,9 @@ test("首次同步复制完整程序；升级只改程序，保留文字和上�
   assert.equal(fs.readFileSync(path.join(workspace, "scripts", "studio.mjs"), "utf8"), "// studio v2\n");
   assert.equal(fs.readFileSync(path.join(workspace, "scripts", "new-feature.mjs"), "utf8"), "// new code\n");
   assert.equal(fs.readFileSync(path.join(workspace, "README.md"), "utf8"), "# 新版说明\n");
+  fs.accessSync(path.join(workspace, "scripts", "build.mjs"), fs.constants.W_OK);
+  fs.accessSync(path.join(workspace, "README.md"), fs.constants.W_OK);
+  fs.chmodSync(path.join(app, "README.md"), 0o666);
   // 非保护目录中的旧文件不自动删除，避免误删用户额外放进的素材。
   assert.ok(fs.existsSync(path.join(workspace, "scripts", "postbuild.mjs")));
 

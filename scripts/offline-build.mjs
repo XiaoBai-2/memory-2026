@@ -13,6 +13,7 @@
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectFiles } from "./offline-workspace.mjs";
@@ -209,10 +210,9 @@ const refs = [
 ].map((name) => `/r:${path.join(fx, name)}`);
 const launcherExe = path.join(stage, "年度记忆.exe");
 // csc 是 .NET Framework 自带的老编译器：不要直接让它往正在被大量复制的 package
-// 目录里写 exe（实测会被拒绝访问 CS0016）。先在很小的独立目录编译，再复制过去。
-const launcherBuildDir = path.join(root, ".offline", "launcher-build");
-fs.rmSync(launcherBuildDir, { recursive: true, force: true });
-fs.mkdirSync(launcherBuildDir, { recursive: true });
+// 目录里写 exe（实测会被拒绝访问 CS0016）。编译到系统临时目录，再复制过去。
+// 不放在仓库的 .offline 下：受限目录的继承权限也可能让 csc 无法覆盖输出文件。
+const launcherBuildDir = fs.mkdtempSync(path.join(os.tmpdir(), "memory2026-launcher-"));
 const compiledLauncher = path.join(launcherBuildDir, "Memory2026.Launcher.exe");
 // 用管道收集 csc 输出，而不是继承 stdio：在部分 Windows 终端/进程包装器下，
 // 继承的 stdout 句柄会让 csc 报假的 CS0016“拒绝访问”。管道方式更稳。
@@ -224,24 +224,28 @@ const compileEnv = Object.fromEntries(
   })
 );
 try {
-  compileOutput = execFileSync(csc, [
-  "/nologo",
-  "/target:winexe",
-  "/optimize+",
-  "/utf8output",
-  `/out:${compiledLauncher}`,
-  ...refs,
-  generatedSource,
-  ], { cwd: root, env: compileEnv, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
-} catch (error) {
-  if (error.stdout) console.error(error.stdout);
-  if (error.stderr) console.error(error.stderr);
-  throw error;
+  try {
+    compileOutput = execFileSync(csc, [
+      "/nologo",
+      "/target:winexe",
+      "/optimize+",
+      "/utf8output",
+      `/out:${compiledLauncher}`,
+      ...refs,
+      generatedSource,
+    ], { cwd: root, env: compileEnv, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    if (error.stdout) console.error(error.stdout);
+    if (error.stderr) console.error(error.stderr);
+    throw error;
+  }
+  if (compileOutput.trim()) console.log(compileOutput.trim());
+  if (!fs.existsSync(compiledLauncher)) throw new Error("启动器编译没有产出 exe。");
+  fs.rmSync(launcherExe, { force: true });
+  fs.copyFileSync(compiledLauncher, launcherExe);
+} finally {
+  fs.rmSync(launcherBuildDir, { recursive: true, force: true });
 }
-if (compileOutput.trim()) console.log(compileOutput.trim());
-if (!fs.existsSync(compiledLauncher)) throw new Error("启动器编译没有产出 exe。");
-fs.rmSync(launcherExe, { force: true });
-fs.copyFileSync(compiledLauncher, launcherExe);
 
 const readmeSource = path.join(root, "launcher", "使用说明.txt");
 if (!fs.existsSync(readmeSource)) throw new Error("缺少 launcher/使用说明.txt。");
@@ -280,6 +284,20 @@ if (!noZip) {
   log("按 --no-zip 要求，未生成 ZIP。");
 }
 
+// 校验清单必须和这次生成的 ZIP 同步刷新，不能沿用上一次打包留下的旧哈希。
+let zipSha256 = null;
+if (!noZip) {
+  zipSha256 = await new Promise((resolve, reject) => {
+    const hash = crypto.createHash("sha256");
+    const stream = fs.createReadStream(zipPath);
+    stream.on("data", (chunk) => hash.update(chunk));
+    stream.on("end", () => resolve(hash.digest("hex")));
+    stream.on("error", reject);
+  });
+  fs.writeFileSync(path.join(releaseDir, "SHA256SUMS.txt"), `${zipSha256}  ${packageName}.zip\n`, "utf8");
+  log(`SHA-256：${zipSha256}`);
+}
+
 const result = {
   packageName,
   version: pkg.version,
@@ -293,6 +311,7 @@ const result = {
   stageBytes,
   zipPath: noZip ? null : zipPath,
   zipBytes: noZip ? 0 : fs.statSync(zipPath).size,
+  zipSha256,
 };
 fs.writeFileSync(path.join(packageRoot, "build-result.json"), JSON.stringify(result, null, 2) + "\n", "utf8");
 log(noZip ? `未压缩目录：${stage}` : `用户下载的成品：${zipPath}`);

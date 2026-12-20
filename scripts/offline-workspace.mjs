@@ -180,7 +180,14 @@ export function syncWorkspace({ appDir, workspaceDir, log = console.log }) {
     for (const item of collection.files) {
       const dest = path.join(target, item.relative);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
+      // 安装包或旧版本工作区里的文件可能带只读属性；Windows 上 copyFile 无法
+      // 覆盖只读目标。覆盖前清除目标的只读位，复制后再清一次，避免从只读
+      // 源文件继承只读属性，导致下一次升级仍然失败。
+      if (fs.existsSync(dest)) {
+        fs.chmodSync(dest, 0o666);
+      }
       fs.copyFileSync(item.absolute, dest);
+      fs.chmodSync(dest, 0o666);
       copied += 1;
       if (copied % 4000 === 0) log(`正在准备文件… ${copied}/${collection.files.length}`);
     }

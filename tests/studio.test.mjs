@@ -167,6 +167,11 @@ test("protected editor + preview end to end", async () => {
       ).status,
       302,
     );
+    response = await fetch(`${editorBase}/music-guide`, {
+      headers: { accept: "text/html" },
+      redirect: "manual",
+    });
+    assert.equal(response.status, 302, "音乐下载教程在未解锁时也应跳转口令页");
 
     // 预览也受保护；未解锁时页面跳回编辑台解锁，静态资源 401。
     response = await fetch(`${previewBase}/`, {
@@ -225,9 +230,10 @@ test("protected editor + preview end to end", async () => {
     text = await response.text();
     assert.match(text, /id="ed-logout"/);
     assert.match(text, /window\.__EDITOR_SHARED__=true/);
+    assert.match(text, /href="\/music-guide"/, "编辑台首页应提供音乐下载教程入口");
 
-    // 编辑台六页都带创作者署名；只注入编辑台，不改公开年度册内容。
-    for (const route of ["/", "/music", "/answers", "/upload", "/videos", "/organize"]) {
+    // 编辑台各页（含音乐下载教程）都带创作者署名；只注入编辑台，不改公开年度册内容。
+    for (const route of ["/", "/music", "/music-guide", "/answers", "/upload", "/videos", "/organize"]) {
       response = await fetch(`${editorBase}${route}`, {
         headers: { cookie, accept: "text/html" },
         redirect: "manual",
@@ -236,12 +242,27 @@ test("protected editor + preview end to end", async () => {
       const page = await response.text();
       assert.match(page, /class="ed-maker-mark(?: ed-maker-mark-end)?"/, `${route} 应包含编辑台署名`);
       assert.match(page, /网页由小白 · 公众号：小白的AI工具箱制作/);
-      assert.match(page, /原创不易，请勿倒卖/);
-      assert.equal((page.match(/class="ed-maker-oath"/g) ?? []).length, 1, `${route} 署名只出现一次`);
+      assert.doesNotMatch(page, /原创不易|请勿倒卖/, `${route} 只保留署名，不带售卖提示`);
+      assert.equal((page.match(/class="ed-maker-source"/g) ?? []).length, 1, `${route} 署名只出现一次`);
     }
+    const musicPage = await (
+      await fetch(`${editorBase}/music`, { headers: { cookie, accept: "text/html" } })
+    ).text();
+    assert.match(musicPage, /href="\/music-guide"/, "年度音乐页应提供下载教程入口");
+    const guidePage = await (
+      await fetch(`${editorBase}/music-guide`, { headers: { cookie, accept: "text/html" } })
+    ).text();
+    assert.match(guidePage, /<title>无损音乐下载教程/);
+    assert.match(guidePage, /https:\/\/flac\.music\.hi\.cn\//);
+    assert.match(guidePage, /回到年度音乐/);
+    assert.match(guidePage, /href="\/music"/);
+    assert.match(guidePage, /<span class="step-no">01<\/span>/);
+    assert.match(guidePage, /<span class="step-no">08<\/span>/);
+    assert.doesNotMatch(guidePage, /原创不易|请勿倒卖/);
+    assert.doesNotMatch(guidePage, /TEST-CODE-2468/, "公开教程不应包含分享口令");
     const navCss = await (await fetch(`${editorBase}/editor-nav.css`)).text();
     assert.match(navCss, /\.ed-nav \.ed-maker-mark/);
-    assert.match(navCss, /\.ed-maker-oath/);
+    assert.doesNotMatch(navCss, /\.ed-maker-oath/);
     // 手机端导航横向滚动时，独立离线编辑台的署名仍须贴在右侧可见。
     assert.match(navCss, /@media \(max-width: 720px\)/);
     assert.match(navCss, /\.ed-nav \.ed-maker-mark-end\s*\{[^}]*position: sticky;[^}]*right: 0;/);

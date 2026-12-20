@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F5F5F7" />
+    <title>无损音乐下载教程 · 年度记忆</title>
+    <link rel="stylesheet" href="/editor-ui.css" />
+    <style>
+      .guide-wrap { width: min(100% - 40px, 840px); margin: 0 auto; padding: 44px 0 110px; }
+      .guide-wrap .ed-head { margin-bottom: 22px; }
+      .guide-wrap .ed-head h1 { font-size: 38px; }
+      .guide-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
+      .guide-note {
+        margin: 0 0 40px;
+        padding: 17px 20px;
+        border: 1px solid var(--line-soft);
+        border-left: 3px solid var(--wine);
+        border-radius: 4px var(--radius) var(--radius) 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 14px;
+        line-height: 1.75;
+      }
+      .guide-note strong { color: var(--ink); font-weight: 600; }
+      .guide-section { margin: 0 0 40px; }
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 16px;
+        font-size: 22px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .section-kicker { margin: 0 0 8px; color: var(--wine); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; }
+      .check-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+      .check-list li {
+        position: relative;
+        padding: 14px 18px 14px 42px;
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
+        background: var(--surface);
+        font-size: 14.5px;
+        line-height: 1.7;
+        color: var(--ink-2);
+      }
+      .check-list li::before {
+        content: "";
+        position: absolute;
+        left: 18px;
+        top: 21px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--wine);
+        box-shadow: 0 0 0 4px rgba(125, 42, 53, 0.08);
+      }
+      .steps { display: grid; gap: 14px; }
+      .step-card {
+        position: relative;
+        padding: 24px 26px 24px 82px;
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      }
+      .step-no {
+        position: absolute;
+        left: 22px;
+        top: 24px;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f7eef0;
+        color: var(--wine);
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .step-card h3 { margin: 4px 0 10px; font-size: 20px; font-weight: 650; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); }
+      .step-card p { margin: 0 0 10px; color: var(--ink-2); font-size: 14.5px; line-height: 1.8; }
+      .step-card p:last-child { margin-bottom: 0; }
+      .step-card ol, .step-card ul { margin: 0 0 10px; padding-left: 22px; color: var(--ink-2); font-size: 14.5px; line-height: 1.85; }
+      .step-card li + li { margin-top: 3px; }
+      .step-card strong { color: var(--ink); font-weight: 600; }
+      .step-card code, .path {
+        padding: 2px 7px;
+        border: 1px solid rgba(125, 42, 53, 0.12);
+        border-radius: 6px;
+        background: #faf6f6;
+        color: var(--wine-deep);
+        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+      }
+      .site-link {
+        display: inline-block;
+        margin: 2px 0 8px;
+        padding: 9px 13px;
+        border: 1px dashed rgba(125, 42, 53, 0.3);
+        border-radius: 10px;
+        background: #fbf8f8;
+        color: var(--wine-deep);
+        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+        font-size: 13.5px;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      .site-link:hover { text-decoration: underline; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border: 1px solid var(--line-soft);
+        border-radius: 980px;
+        background: var(--bg);
+        color: var(--ink-2);
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+      .chip.best { border-color: rgba(125, 42, 53, 0.25); background: #f7eef0; color: var(--wine); font-weight: 600; }
+      .inline-tip {
+        margin: 12px 0 0;
+        padding: 11px 14px;
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+      .inline-tip.warn { background: #fff7e8; color: #78510e; }
+      .faq-list { display: grid; gap: 10px; }
+      .faq-item {
+        padding: 0 20px;
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .faq-item summary {
+        padding: 17px 0;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.6;
+        cursor: pointer;
+        list-style: none;
+        touch-action: manipulation;
+      }
+      .faq-item summary::-webkit-details-marker { display: none; }
+      .faq-item summary::after { content: "＋"; float: right; margin-left: 12px; color: var(--wine); font-weight: 400; }
+      .faq-item[open] summary::after { content: "－"; }
+      .faq-item p { margin: -2px 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
+      .quick-card {
+        padding: 26px 28px;
+        border-radius: var(--radius-lg);
+        background: var(--wine);
+        color: rgba(255, 255, 255, 0.86);
+        box-shadow: 0 8px 30px rgba(94, 31, 40, 0.16);
+      }
+      .quick-card h2 { margin: 0 0 10px; color: #fff; font-size: 22px; font-weight: 650; }
+      .quick-card ol { margin: 0 0 18px; padding-left: 22px; font-size: 14.5px; line-height: 1.9; }
+      .quick-card li::marker { color: rgba(255, 255, 255, 0.55); font-weight: 600; }
+      .quick-card strong { color: #fff; font-weight: 600; }
+      .quick-card .btn { background: #fff; border-color: #fff; color: var(--wine-deep); box-shadow: none; }
+      .quick-card .btn:hover { background: #f8f2f3; border-color: #f8f2f3; color: var(--wine-deep); }
+      .guide-foot { margin: 30px 0 0; color: var(--faint); font-size: 12.5px; line-height: 1.8; text-align: center; }
+      @media (max-width: 720px) {
+        .guide-wrap { width: min(100% - 32px, 840px); padding: 28px 0 80px; }
+        .guide-wrap .ed-head h1 { font-size: 30px; }
+        .guide-wrap .lede { font-size: 15.5px; }
+        .guide-note { margin-bottom: 30px; padding: 14px 16px; font-size: 13px; }
+        .guide-section { margin-bottom: 30px; }
+        .section-title { font-size: 20px; }
+        .step-card { padding: 19px 17px 19px 62px; border-radius: 16px; }
+        .step-no { left: 14px; top: 18px; width: 34px; height: 34px; font-size: 12.5px; }
+        .step-card h3 { font-size: 18px; }
+        .step-card p, .step-card ol, .step-card ul { font-size: 13.5px; }
+        .check-list li { padding: 12px 14px 12px 36px; font-size: 13.5px; }
+        .check-list li::before { left: 15px; top: 19px; }
+        .quick-card { padding: 22px 20px; }
+        .faq-item { padding: 0 16px; }
+        .faq-item summary { font-size: 14px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="guide-wrap">
+      <header class="ed-head">
+        <p class="eyebrow">年度音乐 · 使用指南</p>
+        <h1>把喜欢的歌，放进你的年度记忆</h1>
+        <p class="lede">
+          这里手把手讲清楚：怎么在电脑上找到无损音乐文件，再把它上传到编辑台的“年度音乐”里。不需要会代码。
+        </p>
+      </header>
+
+      <div class="guide-actions">
+        <a class="btn primary" href="/music">回到年度音乐</a>
+        <a class="btn" href="https://flac.music.hi.cn/" target="_blank" rel="noopener noreferrer">打开无损音乐下载 ↗</a>
+      </div>
+
+      <aside class="guide-note">
+        <strong>先说明：</strong>“无损音乐下载”是第三方网站，不是年度记忆自带的功能；它能不能用、收不收费、提供哪些歌，都由对方决定。这份教程按 2026-12-20 在电脑浏览器里实际看到的页面整理，之后网站改版时，以你打开时的页面为准。也请只下载你有权使用的音乐，不要转卖或传播受版权保护的歌曲。
+      </aside>
+
+      <section class="guide-section" aria-labelledby="before-title">
+        <p class="section-kicker">出发之前</p>
+        <h2 class="section-title" id="before-title">先记住这四件事</h2>
+        <ul class="check-list">
+          <li><strong>用电脑上的 Edge 或 Chrome。</strong>屏幕大，按钮好找；手机也能打开网站，但下载后的文件不一定会出现在电脑里。</li>
+          <li><strong>网站需要先解锁下载。</strong>点下载时它会要求输入口令；没有口令的话，按弹窗里的页面提示获取。口令随时可能更换，以页面显示的为准，不要向陌生人购买“万能口令”。</li>
+          <li><strong>无损通常是 FLAC。</strong>同一个下载窗口里一般还有 320K、128K 的 MP3 和歌词文件；没有 FLAC 选项，可能是这首歌没有无损版本。</li>
+          <li><strong>下载和上传是两步。</strong>先把歌曲文件存到电脑上，再回到这个编辑台的“年度音乐”里上传。只下载还没上传，年度册里不会出现。</li>
+        </ul>
+      </section>
+
+      <section class="guide-section" aria-labelledby="steps-title">
+        <p class="section-kicker">跟着点就行</p>
+        <h2 class="section-title" id="steps-title">详细步骤</h2>
+        <div class="steps">
+          <article class="step-card">
+            <span class="step-no">01</span>
+            <h3>打开无损音乐下载网站</h3>
+            <p>在浏览器地址栏输入下面这个网址，按回车：</p>
+            <a class="site-link" href="https://flac.music.hi.cn/" target="_blank" rel="noopener noreferrer">https://flac.music.hi.cn/</a>
+            <p>打开后能看见“无损音乐下载”的标题、搜索框和音源选择框。不要从搜索广告或陌生短链接进入仿冒页面。</p>
+            <p class="inline-tip">页面打不开或特别慢时，先检查网络，再刷新一次；如果浏览器提示站点不安全，不要强行输入账号密码或支付信息。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-no">02</span>
+            <h3>搜索想找的那首歌</h3>
+            <ol>
+              <li>左边的音源下拉框保持默认即可。</li>
+              <li>在右边输入框里填<strong>歌名 + 歌手</strong>，例如“小星星 儿歌多多”“晴天 周杰伦”。关键词越具体，结果越准。</li>
+              <li>点右侧蓝色“搜索”按钮。</li>
+            </ol>
+            <p>如果页面提示“搜索失败，请重试”，通常是网站搜索接口临时失败，不是你的网络或输入有误。等一两秒再点一次“搜索”。测试时就遇到过第一次失败、第二次成功的情况。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-no">03</span>
+            <h3>在结果里选对版本，再点下载</h3>
+            <p>结果里同名歌曲很多。先核对<strong>歌名、歌手或专辑名</strong>，再看时长和封面是不是你想要的版本。找到后：</p>
+            <ul>
+              <li>想先听一下：点这一行右侧的圆形播放按钮。</li>
+              <li>确认要下载：点同一行右侧、向下箭头的下载图标。</li>
+            </ul>
+            <p class="inline-tip">不确定时先试听，别一口气下载几十首同名翻唱占满硬盘。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-no">04</span>
+            <h3>输入口令，解锁下载</h3>
+            <p>第一次点下载时，页面中间会弹出“请输入口令”的框。按网站页面的提示获取口令后，填进输入框，点“确认”。</p>
+            <p>有些时候页面会提示用快手或快手极速版扫码助力，完成后显示免费口令。这是第三方网站自己的活动规则；不愿意参加的话，直接关掉弹窗即可，不影响你使用其他正规音乐服务。</p>
+            <p class="inline-tip warn">这里要输入的只是网站下载口令，不是你的快手、微信或支付密码。任何要求你输入支付密码、银行卡密码，或者先转账才给口令的页面，都不要相信。</p>
+            <p>确认口令后，口令框会关闭，然后弹出另一个<strong>“音乐下载”</strong>窗口。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-no">05</span>
+            <h3>在“音乐下载”里选无损音质</h3>
+            <p>这个窗口会列出可选类型，通常包括：</p>
+            <div class="chips" aria-label="常见下载类型">
+              <span class="chip best">无损音质（FLAC）</span>
+              <span class="chip">极高音质（320K）</span>
+              <span class="chip">普通音质（128K）</span>
+              <span class="chip">歌词文件（LRC）</span>
+            </div>
+            <p>点选<strong>无损音质</strong>这一项。注意不要点成“歌词文件”，那样只会得到歌词；也不要误点广告或来源不明的“高速下载器”。</p>
+            <p>如果列表里没有无损音质，可能是这首歌没有可用的无损版本。可以选其他音质，或者换一个搜索结果。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-no">06</span>
+            <h3>在“下载提示”里点“点击下载”</h3>
+            <p>选完音质后，还会弹出一个<strong>“下载提示”</strong>窗口。它会显示歌名和歌手、格式（例如 FLAC）、文件大小，以及“复制名称”和“点击下载”按钮。</p>
+            <p>核对歌名、格式和大小都没问题后，点<strong>“点击下载”</strong>。之后通常会打开一个新标签页或开始下载文件，不同浏览器和下载工具的表现会略有不同。</p>
+            <ul>
+              <li>如果浏览器提示拦截了弹出窗口：在这个网站的选择里允许弹出窗口，再回到下载提示点一次。</li>
+              <li>如果点了没反应：检查有没有被广告拦截插件拦住；确认点的是下载提示里的按钮，不是底下页面上的广告。</li>
+            </ul>
+            <p class="inline-tip warn">如果下载到的是不认识的 .exe、.bat、.apk、压缩包或“下载器”，而不是音频文件，请立刻取消或删除，不要运行。正常的无损资源应该是 .flac 音频文件。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-no">07</span>
+            <h3>确认电脑上真的拿到了歌曲文件</h3>
+            <ol>
+              <li>在浏览器里按 <code>Ctrl + J</code> 打开下载记录，或者打开“此电脑 → 下载”文件夹。</li>
+              <li>看文件扩展名是不是 <code>.flac</code>，文件大小是否和网站提示接近。短儿歌通常是十几 MB，普通流行歌可能更大。</li>
+              <li>双击文件，用 QQ 音乐、PotPlayer、VLC 等支持 FLAC 的播放器试着播放。</li>
+            </ol>
+            <p>不要把扩展名手动改成 .mp3，也不要相信只有 1–2 MB 的“无损”文件。下载中断或链接打不开时，回网站重新下载；还是不行就换其他音质或其他结果。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-no">08</span>
+            <h3>回到年度记忆，上传到“年度音乐”</h3>
+            <p>下载成功后，网站那边的步骤就完成了。接下来回到本编辑台：</p>
+            <ol>
+              <li>点顶部<strong>“年度音乐”</strong>，选择要配这首歌的那一问。</li>
+              <li>上传封面图片，再上传刚才保存的音频文件。允许的格式有 MP3 / M4A / WAV / FLAC / OGG，上传后会自动转成 MP3。</li>
+              <li>填上歌名、歌手、最喜欢的一句歌词，保存并点“重新生成”。</li>
+              <li>打开年度册预览，试听一下；手机和电脑上各听一次更稳妥。</li>
+            </ol>
+            <p class="inline-tip">下载、试听和上传遇到的具体问题，可以对照下面“常见问题”；如果还是不行，把页面提示记下来，向给你分享编辑台的人求助。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" aria-labelledby="faq-title">
+        <p class="section-kicker">卡住了看这里</p>
+        <h2 class="section-title" id="faq-title">常见问题</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>为什么第一次搜索提示失败，第二次才出来？</summary>
+            <p>网站搜索接口会临时失败。隔一两秒再点“搜索”通常就恢复；多试两三次仍不行，可以换关键词或稍后再试。</p>
+          </details>
+          <details class="faq-item">
+            <summary>点了下载图标，为什么只出现口令框，没有文件？</summary>
+            <p>这个网站要先输入口令解锁下载，然后才会出现“音乐下载”窗口。选好无损音质后还有一个“下载提示”窗口，最后点里面的“点击下载”才开始下载。</p>
+          </details>
+          <details class="faq-item">
+            <summary>输入口令后没有反应怎么办？</summary>
+            <p>先看输入框是不是空的、前后有没有多出空格；再确认是按页面当前提示获取的口令。口令不是固定密码，刷新页面、按最新提示重新获取后再试。不要从不认识的人那里购买所谓“内部口令”。</p>
+          </details>
+          <details class="faq-item">
+            <summary>弹窗里只有 320K、128K，没有无损？</summary>
+            <p>可能是这首歌没有收录无损版本。320K 通常已经能满足普通网页试听；也可以换其他搜索结果或正规音乐服务。即使网页标着“无损”，音质也请自行判断。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么按了 Ctrl+J 也没看到文件？</summary>
+            <p>下载可能被浏览器拦截、还在进行中，或者被下载软件接管了。检查浏览器地址栏右侧的下载图标，也看看“此电脑 → 下载”文件夹。确认得到的不是 .exe 等程序文件，而是 .flac 音频。</p>
+          </details>
+          <details class="faq-item">
+            <summary>FLAC 传到年度音乐后，为什么网站里看到的是 MP3？</summary>
+            <p>这是正常现象。为了在手机和不同浏览器里都能播放，编辑台会自动把上传的音频统一转成 MP3；你只需要保留自己下载的原始文件，不用手动改扩展名。</p>
+          </details>
+          <details class="faq-item">
+            <summary>下载下来的歌可以卖给别人或放到公开模板里吗？</summary>
+            <p>不可以。这份教程只帮助你找到可用于个人合法用途的歌曲资源，不构成歌曲版权许可。请尊重版权，不传播、不转卖，也不要把受版权保护的歌曲放入公开售卖的模板包。</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="quick-card" aria-labelledby="quick-title">
+        <h2 id="quick-title">一页速查</h2>
+        <ol>
+          <li>电脑打开 <strong>flac.music.hi.cn</strong>（用 Edge 或 Chrome）。</li>
+          <li>输入“歌名 + 歌手”，点“搜索”；提示失败就再点一次。</li>
+          <li>核对歌名和歌手，点目标行右侧的下载箭头。</li>
+          <li>按页面提示输入口令，点“确认”。</li>
+          <li>在“音乐下载”里选“<strong>无损音质（FLAC）</strong>”。</li>
+          <li>核对歌名、格式、大小，在“下载提示”里点“<strong>点击下载</strong>”。</li>
+          <li>在下载记录或“下载”文件夹确认拿到了 <strong>.flac</strong> 文件。</li>
+          <li>回到本编辑台 →“年度音乐”，上传封面和音频，填写歌曲信息并保存。</li>
+        </ol>
+        <a class="btn" href="/music">去上传歌曲 →</a>
+      </section>
+
+      <p class="guide-foot">这份教程只介绍第三方下载网站的使用方法，下载与上传时请遵守版权要求。</p>
+    </main>
+  </body>
+</html>

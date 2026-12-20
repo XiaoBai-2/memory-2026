@@ -113,7 +113,6 @@
 }
 .ed-nav .ed-maker-mark-end { margin-left: auto; }
 .ed-nav .ed-maker-source { color: #6e6e73; }
-.ed-nav .ed-maker-oath { color: #7d2a35; font-weight: 600; letter-spacing: 0.05em; }
 
 /* 旧照片上传页 / 整理页：让原来的 sticky 标题栏落在统一顶栏下面 */
 body.ed-page-photos .top { top: var(--ednav-h) !important; }

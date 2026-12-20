@@ -59,6 +59,7 @@ const VIDEOS_PAGE_FILE = path.join(HERE, "videos.html");
 const EDITOR_HOME_FILE = path.join(HERE, "editor-home.html");
 const ANSWERS_PAGE_FILE = path.join(HERE, "answers.html");
 const MUSIC_PAGE_FILE = path.join(HERE, "music.html");
+const MUSIC_GUIDE_FILE = path.join(HERE, "music-guide.html");
 const EDITOR_UI_FILE = path.join(HERE, "editor-ui.css");
 const EDITOR_NAV_FILE = path.join(HERE, "editor-nav.css");
 const UNLOCK_PAGE_FILE = path.join(HERE, "unlock.html");
@@ -1051,9 +1052,9 @@ function editorNavHtml(active) {
   // 编辑台专属署名：只注入编辑页，不进入年度册构建产物。
   const makerMark =
     `<span class="ed-maker-mark${STANDALONE ? " ed-maker-mark-end" : ""}" role="note"` +
-    ` aria-label="网页由小白 · 公众号：小白的AI工具箱制作。原创不易，请勿倒卖。">` +
+    ` aria-label="网页由小白 · 公众号：小白的AI工具箱制作。">` +
     `<span class="ed-maker-source">网页由小白 · 公众号：小白的AI工具箱制作</span>` +
-    `<span class="ed-maker-oath">原创不易，请勿倒卖</span></span>`;
+    `</span>`;
   return `<div class="ed-nav">${links}${site}${logout}${makerMark}</div>`;
 }
 
@@ -1760,6 +1761,10 @@ async function routeRequest(req, res) {
   }
   if (req.method === "GET" && pathname === "/music") {
     await sendEditorPage(res, MUSIC_PAGE_FILE, "music");
+    return;
+  }
+  if (req.method === "GET" && pathname === "/music-guide") {
+    await sendEditorPage(res, MUSIC_GUIDE_FILE, "music");
     return;
   }
   if (req.method === "GET" && (pathname === "/editor-ui.css" || pathname === "/editor-nav.css")) {
