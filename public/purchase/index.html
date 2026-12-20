@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>年度记忆网页｜成品模板购买说明</title>
+  <meta name="description" content="年度记忆网页成品模板，两档可选，付款后发完整压缩包和详细教程。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="年度记忆网页｜成品模板购买说明">
+  <meta property="og:description" content="不用自己写代码，两档成品模板可选，付款后发完整压缩包和详细教程。">
+  <meta property="og:image" content="https://xiaobai-2.github.io/memory-2026/purchase/editor.png">
+  <style>
+    :root {
+      --ink: #2a0b0e;
+      --wine: #6f1d24;
+      --red: #9b2c31;
+      --gold: #b08a55;
+      --paper: #fffdf7;
+      --cream: #f6eee0;
+      --line: rgba(42, 11, 14, .12);
+      --muted: #6b5148;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0, rgba(176, 138, 85, .2), transparent 32rem),
+        radial-gradient(circle at 100% 18%, rgba(155, 44, 49, .1), transparent 28rem),
+        var(--cream);
+      font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+      line-height: 1.8;
+    }
+    .wrap { width: min(100% - 32px, 880px); margin: 0 auto; }
+    .top {
+      padding: 22px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      letter-spacing: .12em;
+      color: var(--muted);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 9px; }
+    .brand-mark {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--wine);
+      box-shadow: inset 0 0 0 5px var(--cream), inset 0 0 0 6px rgba(255,255,255,.35);
+    }
+    .top a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(111, 29, 36, .3); }
+    .hero { padding: 64px 0 36px; }
+    .eyebrow {
+      margin: 0 0 14px;
+      font-size: 13px;
+      letter-spacing: .24em;
+      color: var(--red);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 58px);
+      font-weight: 500;
+      letter-spacing: .02em;
+      line-height: 1.22;
+      max-width: 12em;
+    }
+    .lead {
+      margin: 26px 0 0;
+      max-width: 34em;
+      font-size: 17px;
+      color: #4e342d;
+    }
+    .notice {
+      margin-top: 24px;
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid rgba(111, 29, 36, .28);
+      border-radius: 999px;
+      background: rgba(255, 253, 247, .6);
+      font-size: 14px;
+      color: var(--wine);
+    }
+    section { margin-top: 54px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-head .num {
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: .1em;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(22px, 3.4vw, 30px);
+      font-weight: 500;
+      letter-spacing: .02em;
+    }
+    .section-note { margin: -8px 0 22px; color: var(--muted); font-size: 14px; }
+    .plans {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .plan {
+      display: flex;
+      flex-direction: column;
+      padding: 26px 24px 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 18px 50px -34px rgba(42, 11, 14, .45);
+    }
+    .plan.highlight { border-color: rgba(155, 44, 49, .46); }
+    .plan-label {
+      display: inline-block;
+      align-self: flex-start;
+      margin-bottom: 18px;
+      padding: 3px 10px;
+      border-radius: 3px;
+      background: rgba(155, 44, 49, .09);
+      color: var(--red);
+      font-size: 12px;
+      letter-spacing: .14em;
+    }
+    .price {
+      margin: 0;
+      font-size: 46px;
+      line-height: 1;
+      letter-spacing: -.02em;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--wine);
+    }
+    .price small { font-size: 16px; margin-left: 4px; letter-spacing: 0; color: var(--muted); }
+    .plan h3 { margin: 18px 0 12px; font-size: 20px; font-weight: 500; }
+    .plan ul { margin: 0; padding: 0; list-style: none; }
+    .plan li {
+      position: relative;
+      padding: 7px 0 7px 18px;
+      font-size: 15px;
+      color: #3e2a24;
+      border-top: 1px solid rgba(42, 11, 14, .07);
+    }
+    .plan li:first-child { border-top: 0; }
+    .plan li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.05em;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .receive {
+      padding: 24px 26px;
+      border-left: 3px solid var(--red);
+      background: rgba(255, 253, 247, .72);
+      border-radius: 0 6px 6px 0;
+    }
+    .receive p { margin: 0; font-size: 15px; color: #3e2a24; }
+    .receive p + p { margin-top: 10px; }
+    .receive strong { font-weight: 600; color: var(--wine); }
+    figure { margin: 0; }
+    .editor-shot {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 22px 60px -40px rgba(42, 11, 14, .5);
+    }
+    .editor-shot img { display: block; width: 100%; height: auto; }
+    figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; }
+    .buy-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .qr-card {
+      padding: 16px 16px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      text-align: center;
+    }
+    .qr-card img { display: block; width: 100%; height: auto; border-radius: 2px; }
+    .qr-card p { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      min-height: 54px;
+      padding: 0 0 18px 46px;
+      font-size: 16px;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0; top: 0;
+      width: 30px; height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(155, 44, 49, .35);
+      border-radius: 50%;
+      color: var(--red);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+    }
+    .steps li::after {
+      content: "";
+      position: absolute;
+      left: 15px; top: 36px;
+      width: 1px; height: calc(100% - 42px);
+      background: rgba(42, 11, 14, .11);
+    }
+    .steps li:last-child::after { display: none; }
+    .help {
+      margin-top: 4px;
+      padding: 15px 18px;
+      border-radius: 6px;
+      background: rgba(111, 29, 36, .06);
+      color: #4e342d;
+      font-size: 14px;
+    }
+    .qr-note { margin-top: 16px; font-size: 14px; color: #5a4038; }
+    footer {
+      margin-top: 64px;
+      padding: 24px 0 42px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 680px) {
+      .top { padding-top: 16px; }
+      .hero { padding: 42px 0 24px; }
+      .lead { font-size: 16px; }
+      .plans { grid-template-columns: 1fr; }
+      .buy-grid { grid-template-columns: 1fr; }
+      .qr-card { width: min(100%, 300px); justify-self: center; }
+      section { margin-top: 42px; }
+      .receive { padding: 20px; }
+      footer { margin-top: 48px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      a, .plan { transition: border-color .2s ease, transform .2s ease; }
+      .plan:hover { border-color: rgba(155, 44, 49, .4); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>年度记忆网页</span>
+      <a href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">公众号</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">成品模板 · 购买说明</p>
+        <h1>把这一年的内容，放进一个网页里</h1>
+        <p class="lead">想要一个可以直接用的成品网页，不用自己写代码，可以从下面两档里选。</p>
+        <p class="notice">两档都需要电脑，手机不能单独完成。</p>
+      </section>
+
+      <section aria-labelledby="plans-title">
+        <div class="section-head">
+          <span class="num">01</span>
+          <h2 id="plans-title">两种版本</h2>
+        </div>
+        <p class="section-note">两档的成品模板和填写页面相同，差别在 29.9 元档包含远程协助。</p>
+        <div class="plans">
+          <article class="plan">
+            <span class="plan-label">自己填</span>
+            <p class="price">19.9<small>元</small></p>
+            <h3>成品模板</h3>
+            <ul>
+              <li>成品网页模板和填写页面</li>
+              <li>一个免费下载音乐的网址</li>
+              <li>详细教程</li>
+              <li>电脑上启动，手机连同一个 Wi-Fi 后填写</li>
+              <li>歌和专辑封面自己下载、保存</li>
+            </ul>
+          </article>
+          <article class="plan highlight">
+            <span class="plan-label">远程协助</span>
+            <p class="price">29.9<small>元</small></p>
+            <h3>我帮你弄好启动和音乐</h3>
+            <ul>
+              <li>包含 19.9 元档全部内容</li>
+              <li>我远程帮你下载音乐、保存专辑封面</li>
+              <li>我远程帮你启动编辑台</li>
+              <li>你只在自己的手机上上传内容</li>
+              <li>远程时需要你的电脑在线</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="receive-title">
+        <div class="section-head">
+          <span class="num">02</span>
+          <h2 id="receive-title">付款后收到什么</h2>
+        </div>
+        <div class="receive">
+          <p>付款后我会发你一个<strong>完整压缩包</strong>和一份<strong>详细教程</strong>。压缩包里有成品网页模板和填写页面，教程会写清楚电脑上怎么启动、手机怎么连接、内容怎么保存。</p>
+          <p>填写页分四栏，年度音乐、年度问答、照片、视频。视频上传后自动转成 MP4，保存后网页会在后台重新生成，不用改代码。</p>
+          <p>问题和回答、照片、视频都由你自己填写和上传。这些内容属于隐私，我不会接触。</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="editor-title">
+        <div class="section-head">
+          <span class="num">03</span>
+          <h2 id="editor-title">填写页面</h2>
+        </div>
+        <figure>
+          <div class="editor-shot">
+            <img src="editor.png" width="2551" height="1283" alt="年度记忆网页编辑台页面，顶部有年度音乐、年度问答、照片、视频四个入口，下面写着页面已更新，等待填写内容。">
+          </div>
+          <figcaption>编辑台页面，四栏内容都在这里填写。</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="buy-title">
+        <div class="section-head">
+          <span class="num">04</span>
+          <h2 id="buy-title">进群与购买</h2>
+        </div>
+        <div class="buy-grid">
+          <figure class="qr-card">
+            <img src="wechat-group.jpg" width="860" height="870" alt="微信群年度记忆网页的二维码">
+            <p>微信群 · 年度记忆网页</p>
+          </figure>
+          <div>
+            <ol class="steps">
+              <li>扫码进群，加群主。</li>
+              <li>告诉群主要 19.9 元档还是 29.9 元档，付款。</li>
+              <li>付款后发你完整压缩包和详细教程。</li>
+              <li>29.9 元档在群里和群主约远程时间。</li>
+            </ol>
+            <p class="help">页面打不开、内容传不上去、保存后显示不对，都可以在群里说。这个群主要处理使用中的问题和 bug 反馈。</p>
+            <p class="qr-note">二维码在 12 月 27 日前有效。过期后，或不想扫码，直接在公众号后台私信「年度记忆网页」，我发你新的二维码和购买方式。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>年度记忆网页</span>
+      <span>成品模板购买说明</span>
+    </footer>
+  </div>
+</body>
+</html>
