@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import NegativeFilm from "@/components/NegativeFilm";
 import BackButton from "@/components/BackButton";
 import type { GalleryPhoto } from "@/data/photos";
+import { asset } from "@/lib/asset";
 
 /**
  * 3D 照片隧道（全部照片 · 一条真正走得完的隧道）
@@ -276,16 +278,16 @@ function TunnelPhoto({
         transition: "opacity 240ms ease",
       }}
     >
-      {/* 拾光页只留照片本身：不再套胶片边框、参数文字、颗粒和阴影装饰。 */}
-      <img
-        src={thumb ?? BLANK}
-        alt={slot.alt}
-        draggable={false}
-        decoding="async"
-        loading={eager ? "eager" : "lazy"}
-        className="block h-auto w-full select-none"
-        style={thumb ? undefined : { aspectRatio: slot.ratio }}
-      />
+      <div className="tunnel-photo-hit">
+        <NegativeFilm
+          src={thumb ?? BLANK}
+          ratio={thumb ? undefined : slot.ratio}
+          alt={slot.alt}
+          code=""
+          frame=""
+          eager={eager}
+        />
+      </div>
     </div>
   );
 }
@@ -509,7 +511,7 @@ export default function PhotoTunnel({
 
   return (
     <div
-      className={`tunnel-page relative bg-[#120507] text-cream${fadingOut ? " is-leaving" : ""}`}
+      className={`tunnel-page relative bg-[#2a0b0e] text-cream${fadingOut ? " is-leaving" : ""}`}
       data-ended={ended ? "true" : undefined}
       onClick={(event) => {
         if (!endedRef.current || leavingRef.current) return;
@@ -520,7 +522,17 @@ export default function PhotoTunnel({
     >
       <BackButton />
 
-      {/* 纯色场景上只挂照片，不加底图、暗角、渐变或进度条。 */}
+      {/* 红丝绒隧道底图：镜头沿着同一条丝绒隧道望向前方的光 */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+        <img
+          src={asset("/images/tunnel-bg.jpg")}
+          alt=""
+          decoding="async"
+          className="h-full w-full object-cover object-[center_55%]"
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(8,2,4,0.32)_72%,rgba(6,1,3,0.62)_100%)]" />
+      </div>
+
       <div ref={trackRef} className="relative z-10" style={{ height: trackHeight }}>
         <div data-tunnel-stage className="sticky top-0 h-dvh overflow-hidden">
           <div
@@ -562,6 +574,16 @@ export default function PhotoTunnel({
               })}
             </div>
           </div>
+
+          {/* 暗角压在照片上，亮部只留在中间那道光里 */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,rgba(8,2,4,0)_38%,rgba(8,2,4,0.18)_66%,rgba(6,1,3,0.44)_100%)]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(8,2,4,0.45)_0%,rgba(8,2,4,0)_16%,rgba(8,2,4,0)_80%,rgba(8,2,4,0.54)_100%)]"
+          />
         </div>
       </div>
     </div>

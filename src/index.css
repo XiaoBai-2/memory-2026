@@ -3210,6 +3210,39 @@ html {
 .neg-info:empty, .neg-framenum:empty {
   display: none;
 }
+.tunnel-photo-hit {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.tunnel-photo-hit .neg-frame {
+  /* 隧道里几十张图同时滚动：每帧的颗粒、滤镜和 30px 大阴影全部撤掉，
+     只留一层轻阴影。滚动时这些属性会逼浏览器反复重绘。 */
+  font-size: clamp(9px, 0.92vw, 12px);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9);
+  transition: box-shadow 0.25s ease;
+}
+.tunnel-photo-hit .neg-grain {
+  display: none;
+}
+.tunnel-photo-hit .neg-photo {
+  filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+.tunnel-photo-hit:hover .neg-frame {
+    box-shadow: 0 0 0 1px rgba(232, 163, 92, 0.42),
+      0 18px 38px -20px rgba(0, 0, 0, 0.95),
+      0 0 28px -12px rgba(232, 163, 92, 0.45);
+  }
+}
 .river-page {
   position: relative;
   height: 100svh;

@@ -89,18 +89,10 @@ function ScrollToTop() {
 /**
  * 除了首页和年度音乐页，其他内页只在右下角放迷你唱片切歌。
  * 独白页自己控制唱片的出现时机（打完字后才显示、编辑时隐藏），这里不重复渲染。
- * 年度拾光页（/gallery，含旧地址 /tunnel/1）只留照片和返回键，不放任何音乐控件或装饰。
  */
 function GlobalMusicSwitcher() {
   const { pathname } = useLocation();
-  if (
-    pathname === "/" ||
-    pathname.startsWith("/music") ||
-    pathname === "/questions" ||
-    pathname === "/gallery" ||
-    pathname === "/gallery/" ||
-    pathname.startsWith("/tunnel")
-  ) {
+  if (pathname === "/" || pathname.startsWith("/music") || pathname === "/questions") {
     return null;
   }
   return <VinylSwitcher />;
