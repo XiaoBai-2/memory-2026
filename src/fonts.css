@@ -1,0 +1,18 @@
+/*
+ * 仅包含 @font-face（由 Fontsource 提供）：体积约 930KB / gzip 约 360KB。
+ * 不随主样式同步加载，而在首屏挂载完成后由 main.tsx 动态 import。
+ * 新增字体时改这里，不要直接写回 index.css，否则又会挡住首屏。
+ */
+@import "@fontsource/cormorant-garamond/latin-300-italic.css";
+@import "@fontsource/noto-serif-sc/400.css";
+@import "@fontsource/noto-serif-sc/500.css";
+@import "@fontsource/noto-serif-sc/600.css";
+@import "@fontsource/noto-serif-sc/900.css";
+@import "@fontsource/barlow-condensed/latin-500.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/noto-sans-sc/400.css";
+@import "@fontsource/noto-sans-sc/500.css";
+@import "@fontsource/noto-sans-sc/900.css";

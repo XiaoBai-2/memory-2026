@@ -1,16 +1,9 @@
-@import "@fontsource/cormorant-garamond/latin-300-italic.css";
-@import "@fontsource/noto-serif-sc/400.css";
-@import "@fontsource/noto-serif-sc/500.css";
-@import "@fontsource/noto-serif-sc/600.css";
-@import "@fontsource/noto-serif-sc/900.css";
-@import "@fontsource/barlow-condensed/latin-500.css";
-@import "@fontsource/barlow-condensed/latin-600.css";
-@import "@fontsource/barlow-condensed/latin-700.css";
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@import "@fontsource/ibm-plex-mono/latin-500.css";
-@import "@fontsource/noto-sans-sc/400.css";
-@import "@fontsource/noto-sans-sc/500.css";
-@import "@fontsource/noto-sans-sc/900.css";
+/*
+ * 这里只放首屏渲染必须的应用样式，保持小巧、同步加载。
+ * Fontsource 的 @font-face（几百条 unicode-range）统一放到 fonts.css，
+ * 由 main.tsx 在首次挂载后异步加载；字体文件本身都是 font-display: swap，
+ * 加载期间正文先用系统回退字体显示，不再让字体表挡住首屏。
+ */
 @import "tailwindcss" source(none);
 @source "../index.html";
 @source "./**/*.{ts,tsx}";

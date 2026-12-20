@@ -17,9 +17,11 @@ if (!existsSync(index)) {
 }
 
 /**
- * 主 CSS 里塞了几百条 @font-face 的 unicode-range，压缩后也有百来 KB。
- * 放成 media="print" 让首屏先用 index.html 里内联的那层模糊底图顶上，
- * CSS 落地后再切回 all——SPA 的 DOM 本来就由 JS 建，这段时间没有 FOUC。
+ * 主 CSS 已经只包含首屏必须的应用样式（字体表拆到了 src/fonts.css，
+ * 由 main.tsx 在挂载后异步加载，Vite 会把它拆成独立 CSS 分块）。
+ * 这里仍把入口主样式放成 media="print" 异步取，落地后再切回 all，
+ * 让首屏先用 index.html 里内联的那层模糊底图顶上；SPA 的 DOM 由 JS 建，
+ * 这段时间没有 FOUC。字体分块由运行时动态注入，不在 index.html 的等待范围内。
  */
 const html = readFileSync(index, "utf8");
 const hrefs = [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)].map(
