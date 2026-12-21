@@ -176,10 +176,10 @@ fs.writeFileSync(
     "  Windows 构建工程及对应源代码：https://github.com/GyanD/codexffmpeg",
     "",
     "年度记忆应用本身",
-    "  许可：MIT（详见 app\\LICENSE）",
+    "  许可：个人使用许可（详见 app\\LICENSE；仅供购买者本人使用，请勿转送或转售）",
     "",
     "字体、示例照片、音频、视频与其他依赖各自遵循其原有许可；",
-    "如将本项目用于商业分发，请另行核对 app\\README.md 中列出的第三方素材与字体。",
+    "对外发布或用于其他用途前，请另行核对 app\\README.md 中列出的第三方素材与字体。",
     "",
   ].join("\r\n"),
   "utf8"

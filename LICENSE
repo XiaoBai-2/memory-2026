@@ -1,21 +1,35 @@
-MIT License
+年度记忆 2026 · 个人使用许可
+================================
 
-Copyright (c) 2026 Annual Album Template contributors
+版权所有 © 2026 XiaoBai-2（小白）。保留所有权利。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+一、许可范围
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. 本资料包中的原创源代码、页面模板、离线启动器、说明文档、教程、截图及封面设计等（以下统称“本软件”），其著作权及其他相关权利归版权所有者所有，受法律保护。
+2. 购买者付款后，获得一项非独占、不可转让、不可再许可的个人使用许可（仅供购买者本人使用）：可在本人控制的电脑上安装、运行和备份本软件，并通过本软件填写、预览和导出自己的年度记忆网页。
+3. 购买者可以发布和分享自己使用本软件制作的年度记忆网页成品，但不得借分享成品之名，将本软件、源代码、页面模板、离线资料包或说明文档本身提供给他人。
+4. 未经版权所有者书面授权的第三方不得使用、复制、修改或分发本软件。
+5. 如拟使用本软件为他人提供收费的年度记忆网页制作、搭建或交付服务，须另行取得版权所有者的书面商业服务授权。商业服务授权不转让本软件的著作权，也不包含转售、转送或公开分享本软件及其副本的权利。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+二、使用限制
+
+除法律明确规定允许或经版权所有者书面授权外，购买者不得：
+
+1. 转送、转发、公开分享、上传网盘或代码仓库、出租、出借、赠与、转售、倒卖，或以其他方式向任何第三方提供本软件及其任何副本；
+2. 将本软件、源代码、页面模板或说明文档用于向他人收费制作年度记忆网页、作为自己的商品或服务再分发，或再许可他人使用；
+3. 移除、遮挡或篡改本软件、导出成品及文档中的版权、作者署名和许可声明；
+4. 以购买者自己的名义发布、销售本软件或其衍生版本。
+
+为备份目的在本人控制的存储介质上保留副本不受限制，但该副本仍受本许可约束，且不得转交他人使用。
+
+三、第三方内容
+
+随包分发的 Node.js、FFmpeg 等第三方程序，以及示例照片、音频、字体等第三方素材，仍按各自原有许可或授权说明提供，具体见 THIRD-PARTY-NOTICES.txt、runtime 目录及相关 LICENSE 文件。本许可不改变这些第三方许可，也不限制你依照该等许可享有的权利；你仍应遵守相应的第三方许可条款。
+
+四、终止与免责
+
+1. 违反本许可的，授权自动终止。你应停止使用并删除所持副本；第三方依照其自身许可享有的权利不受影响。
+2. 本软件按“现状”提供，不附带任何明示或默示的担保。在适用法律允许的最大范围内，版权所有者不对使用本软件或依赖其输出造成的任何损失承担责任。
+3. 你自行添加的文字、照片、音频、视频等内容由你自行负责，使用前请确认拥有相应权利。
+
+如需商业服务授权、源代码授权或其他授权，请先联系版权所有者（可通过公众号「小白的AI工具箱」留言）；授权说明与授权书模板见 docs/商业服务授权说明与模板.md。商业服务授权并不改变本许可对未获授权使用者的限制。
