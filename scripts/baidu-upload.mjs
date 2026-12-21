@@ -452,7 +452,16 @@ function applyOverrides(config, opts) {
   }
 }
 
-function resolveFiles(files, withDocs) {
+export const BUYER_DOC_PDFS = ['离线版详细使用教程.pdf', '无损音乐下载使用教程.pdf'];
+
+export function pickDefaultReleaseNames(names, { withKit = false } = {}) {
+  return names.filter((name) => (
+    (name.startsWith('年度记忆-离线版-') && name.endsWith('.zip'))
+    || (withKit && name.startsWith('年度记忆-2026-完整资料包-') && name.endsWith('.zip'))
+  ));
+}
+
+function resolveFiles(files, withDocs, withKit = false) {
   const explicit = files.map((input) => {
     const fromCwd = path.resolve(process.cwd(), input);
     const fromRoot = path.resolve(ROOT, input);
@@ -464,17 +473,12 @@ function resolveFiles(files, withDocs) {
   const releaseDir = path.join(ROOT, 'release');
   if (!fs.existsSync(releaseDir)) throw new Error('还没有 release 发布包，请先运行 npm run offline:pack 并生成完整资料包。');
   const names = fs.readdirSync(releaseDir);
-  const selected = names
-    .filter((name) => (
-      (name.startsWith('年度记忆-离线版-') && name.endsWith('.zip'))
-      || (name.startsWith('年度记忆-2026-完整资料包-') && name.endsWith('.zip'))
-      || name === 'SHA256SUMS.txt'
-    ))
-    .map((name) => path.join(releaseDir, name));
+  const selected = pickDefaultReleaseNames(names, { withKit }).map((name) => path.join(releaseDir, name));
   if (withDocs) {
     const pdfDir = path.join(ROOT, 'docs', 'pdf');
-    if (fs.existsSync(pdfDir)) {
-      selected.push(...fs.readdirSync(pdfDir).filter((name) => name.endsWith('.pdf')).map((name) => path.join(pdfDir, name)));
+    for (const name of BUYER_DOC_PDFS) {
+      const file = path.join(pdfDir, name);
+      if (fs.existsSync(file)) selected.push(file);
     }
   }
   if (selected.length === 0) throw new Error('release 目录里没有找到可上传的发布包。');
@@ -489,6 +493,7 @@ function parseCli(argv) {
     const arg = argv[index];
     if (arg === '-h' || arg === '--help') { opts.help = true; continue; }
     if (arg === '--with-docs') { opts.withDocs = true; continue; }
+    if (arg === '--with-kit') { opts.withKit = true; continue; }
     if (arg === '--force') { opts.force = true; continue; }
     if (arg === '--no-open') { opts.noOpen = true; continue; }
     if (arg.startsWith('--')) {
@@ -512,8 +517,9 @@ const HELP = `百度网盘自动上传（百度网盘开放平台官方接口）
 
 用法：
   node scripts/baidu-upload.mjs login            首次连接：填写应用信息并扫码授权
-  node scripts/baidu-upload.mjs upload           上传 release 里的离线包、完整资料包和 SHA256SUMS.txt
-  node scripts/baidu-upload.mjs upload --with-docs   默认文件之外再上传 docs/pdf 下的全部 PDF
+  node scripts/baidu-upload.mjs upload           只上传 release 里的离线版 ZIP
+  node scripts/baidu-upload.mjs upload --with-docs   再上传两份教程 PDF：离线版详细使用教程、无损音乐下载使用教程
+  node scripts/baidu-upload.mjs upload --with-kit    额外上传完整资料包（默认不传）
   node scripts/baidu-upload.mjs upload <文件...>   只上传指定文件
   node scripts/baidu-upload.mjs status           查看连接状态（不会显示密钥）
 
@@ -607,7 +613,7 @@ async function cmdUpload(files, opts, configPath) {
   } catch (error) {
     throw new Error(`${error.message}\n请确认开放平台应用仍在，并运行 npm run baidu:login 重新扫码授权。`);
   }
-  const selected = resolveFiles(files, opts.withDocs);
+  const selected = resolveFiles(files, opts.withDocs, opts.withKit);
   const concurrency = Math.max(1, Math.min(6, Number(opts.concurrency || 3)));
   console.log(`准备上传 ${selected.length} 个文件到百度网盘「我的应用数据/${current.appName}」……`);
   for (let index = 0; index < selected.length; index += 1) {

@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import {
   authorizeDevice,
   createTokenProvider,
+  pickDefaultReleaseNames,
   refreshAccessToken,
   uploadFile,
 } from '../scripts/baidu-upload.mjs';
@@ -281,4 +282,18 @@ test('预上传返回空 block_list 时跳过上传分片，直接创建文件�
   assert.equal(created, 1);
   assert.equal(result.fsId, 77);
   assert.deepEqual(progress, [-1]);
+});
+
+test('默认只选离线版 ZIP，不选完整资料包或校验文件；--with-kit 才选完整资料包', () => {
+  const names = [
+    '年度记忆-离线版-v1.0.0-win-x64.zip',
+    '年度记忆-2026-完整资料包-v1.0.0.zip',
+    'SHA256SUMS.txt',
+    '年度记忆-2026-完整资料包-v1.0.0.zip.sha256.txt',
+  ];
+  assert.deepEqual(pickDefaultReleaseNames(names), ['年度记忆-离线版-v1.0.0-win-x64.zip']);
+  assert.deepEqual(pickDefaultReleaseNames(names, { withKit: true }), [
+    '年度记忆-离线版-v1.0.0-win-x64.zip',
+    '年度记忆-2026-完整资料包-v1.0.0.zip',
+  ]);
 });
