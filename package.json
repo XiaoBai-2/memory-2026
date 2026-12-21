@@ -17,7 +17,10 @@
     "photos:sync": "node scripts/sync-photos.mjs",
     "photos": "node scripts/photo-upload.mjs",
     "editor": "node scripts/photo-upload.mjs",
-    "offline:pack": "node scripts/offline-build.mjs"
+    "offline:pack": "node scripts/offline-build.mjs",
+    "baidu:login": "node scripts/baidu-upload.mjs login",
+    "baidu:upload": "node scripts/baidu-upload.mjs upload",
+    "baidu:status": "node scripts/baidu-upload.mjs status"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

@@ -13,3 +13,4 @@ src/data/*.bak
 release/
 offline-build.json
 launcher/*.exe
+.baidu-upload.local
