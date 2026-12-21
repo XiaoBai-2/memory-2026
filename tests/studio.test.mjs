@@ -358,6 +358,85 @@ test("open local mode works without a code", async () => {
   }
 });
 
+test("phone share page and temporary code are only available to the local computer", async () => {
+  const fixture = await prepareFixture();
+  const editorPort = await freePort();
+  const phoneCode = "PHONE-TEST-8264";
+  const env = {
+    ...fixture.dataEnv,
+    EDITOR_ACCESS_CODE: phoneCode,
+    EDITOR_HOST: "0.0.0.0",
+    EDITOR_PHONE_SHARE: "1",
+    PREVIEW_HOST: "127.0.0.1",
+    PHOTOS_PORT: String(editorPort),
+  };
+  const base = `http://127.0.0.1:${editorPort}`;
+  let editor;
+  try {
+    editor = start("photo-upload.mjs", env);
+    let response = await waitFor(`${base}/phone-share`, editor);
+    assert.equal(response.status, 200);
+    let text = await response.text();
+    assert.match(text, /手机扫码开始/);
+    assert.match(text, /id="qr"/);
+    assert.match(text, /src="\/qr.js"/);
+    assert.match(text, /临时口令/);
+    assert.doesNotMatch(text, /分享口令/);
+
+    // 带不带末尾斜杠都能打开二维码页。
+    assert.equal((await fetch(`${base}/phone-share/`)).status, 200);
+    response = await fetch(`${base}/api/phone-share`);
+    assert.equal(response.status, 200);
+    const info = await response.json();
+    assert.equal(info.enabled, true);
+    assert.equal(info.code, phoneCode);
+    assert.ok(Array.isArray(info.urls));
+    assert.equal(info.recommendedUrl, info.urls[0] ?? null);
+
+    response = await fetch(`${base}/qr.js`);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /javascript/);
+    assert.ok((await response.text()).length > 10_000);
+
+    // 同一台电脑，但用局域网 IP 作为 Host 访问时，不能再免登录读取二维码页或口令。
+    const remoteHost = `192.168.1.50:${editorPort}`;
+    const spoofedApi = await rawGet(editorPort, "/api/phone-share", {
+      host: remoteHost,
+      accept: "application/json",
+    });
+    assert.equal(spoofedApi.status, 401);
+    assert.doesNotMatch(spoofedApi.body, new RegExp(phoneCode));
+    const spoofedPage = await rawGet(editorPort, "/phone-share", {
+      host: remoteHost,
+      accept: "text/html",
+    });
+    assert.equal(spoofedPage.status, 302);
+    assert.doesNotMatch(spoofedPage.body, /手机扫码开始/);
+
+    // 手机或其他设备仍像普通分享模式一样，用口令换会话后才能进入编辑台。
+    assert.equal((await fetch(`${base}/api/state`)).status, 401);
+    response = await fetch(`${base}/api/unlock`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: base },
+      body: JSON.stringify({ code: phoneCode }),
+    });
+    assert.equal(response.status, 200);
+    const cookie = response.headers
+      .getSetCookie()
+      .find((item) => item.startsWith("annual_editor_session="))
+      .split(";")[0];
+    response = await fetch(`${base}/`, {
+      headers: { cookie, accept: "text/html" },
+    });
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /id="ed-logout"/);
+    assert.equal((await fetch(`${base}/api/state`, { headers: { cookie } })).status, 200);
+  } finally {
+    if (editor) await editor.stop();
+    await rm(fixture.tmp, { recursive: true, force: true });
+  }
+});
+
 test("shared host without a code refuses to start", async () => {
   for (const script of ["photo-upload.mjs", "site-preview.mjs", "studio.mjs"]) {
     const result = spawnSync(process.execPath, [path.join(ROOT, "scripts", script)], {

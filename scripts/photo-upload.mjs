@@ -29,6 +29,7 @@ import { fileURLToPath } from "node:url";
 import { syncPhotos } from "./sync-photos.mjs";
 import {
   EditorAuth,
+  isLoopbackHost,
   isSharedHost,
   requestHost,
   requestProtocol,
@@ -63,6 +64,8 @@ const MUSIC_GUIDE_FILE = path.join(HERE, "music-guide.html");
 const EDITOR_UI_FILE = path.join(HERE, "editor-ui.css");
 const EDITOR_NAV_FILE = path.join(HERE, "editor-nav.css");
 const UNLOCK_PAGE_FILE = path.join(HERE, "unlock.html");
+const PHONE_SHARE_PAGE_FILE = path.join(HERE, "phone-share.html");
+const QR_SCRIPT_FILE = path.join(HERE, "vendor", "qrcode.js");
 const QUESTIONS_FILE = process.env.PHOTOS_QUESTIONS
   ? path.resolve(process.env.PHOTOS_QUESTIONS)
   : path.join(ROOT, "src", "data", "questions.json");
@@ -107,6 +110,11 @@ try {
   console.error(`[编辑台] ${error.message}`);
   process.exit(1);
 }
+
+// 离线启动器的“手机填写”开关：只在确实带了口令、监听局域网时开放。
+// 二维码页、口令和二维码脚本都只允许从电脑本机读取；手机拿到的只是一个普通的口令解锁页。
+const PHONE_SHARE_ENABLED =
+  process.env.EDITOR_PHONE_SHARE === "1" && isSharedHost(HOST) && auth.required;
 
 const MAX_BODY = 40 * 1024 * 1024;
 const MAX_CLIP_BODY = 300 * 1024 * 1024;
@@ -1614,6 +1622,36 @@ async function routeRequest(req, res) {
   const url = new URL(req.url ?? "/", "http://photo-upload.local");
   const { pathname } = url;
 
+  if (pathname === "/api/phone-share" && req.method === "GET") {
+    if (!canUsePhoneShare(req)) {
+      sendJson(res, 404, { error: "没有这个地址" });
+      return;
+    }
+    sendJson(res, 200, phoneShareInfo());
+    return;
+  }
+  if (req.method === "GET" && (pathname === "/phone-share" || pathname === "/phone-share/")) {
+    if (!canUsePhoneShare(req)) {
+      sendJson(res, 404, { error: "没有这个地址" });
+      return;
+    }
+    await sendPublicPage(res, PHONE_SHARE_PAGE_FILE);
+    return;
+  }
+  if (req.method === "GET" && pathname === "/qr.js") {
+    if (!canUsePhoneShare(req)) {
+      sendJson(res, 404, { error: "没有这个地址" });
+      return;
+    }
+    const script = await readFile(QR_SCRIPT_FILE);
+    res.writeHead(200, {
+      "content-type": "text/javascript; charset=utf-8",
+      "content-length": script.length,
+      "cache-control": "no-store",
+    });
+    res.end(script);
+    return;
+  }
   if (pathname === "/api/state" && req.method === "GET") {
     sendJson(res, 200, await state());
     return;
@@ -1970,6 +2008,16 @@ async function route(req, res) {
     return;
   }
 
+  // 电脑本机的二维码页可以免登录打开，方便刚开启时直接扫码；其他设备拿不到它。
+  if (
+    req.method === "GET" &&
+    canUsePhoneShare(req) &&
+    (pathname === "/phone-share" || pathname === "/phone-share/" || pathname === "/qr.js" || pathname === "/api/phone-share")
+  ) {
+    await routeRequest(req, res);
+    return;
+  }
+
   if (isUnsafeMethod(req.method) && !sameOriginRequest(req)) {
     sendJson(res, 403, { error: "不接受来自其他网站的提交。" });
     return;
@@ -2005,6 +2053,60 @@ function lanAddresses() {
     }
   }
   return found;
+}
+
+function isLoopbackRequest(req) {
+  const remote = String(req.socket?.remoteAddress ?? "")
+    .toLowerCase()
+    .replace(/^::ffff:/, "");
+  if (remote !== "::1" && !/^127(?:\.\d{1,3}){3}$/.test(remote)) return false;
+  try {
+    const host = requestHost(req, nextOptions());
+    return Boolean(host) && isLoopbackHost(new URL(`http://${host}`).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function canUsePhoneShare(req) {
+  return PHONE_SHARE_ENABLED && isLoopbackRequest(req);
+}
+
+/**
+ * 列出适合手机访问的地址。Windows 常见的情况是同时有 WLAN、以太网、蓝牙和
+ * WSL/Hyper-V 虚拟网卡；这里把真正的 Wi-Fi / 以太网排在前面，避免二维码指向
+ * 电脑自己都连不通的虚拟网卡。仍返回全部候选地址，第一个扫不开时页面会给出备选。
+ */
+function phoneShareUrls() {
+  const found = [];
+  for (const [name, items] of Object.entries(networkInterfaces())) {
+    for (const item of items ?? []) {
+      if (item.family !== "IPv4" || item.internal) continue;
+      const address = item.address;
+      if (!address || address === "0.0.0.0" || /^169\.254\./.test(address)) continue;
+      const label = String(name ?? "").toLowerCase();
+      let score = 0;
+      if (/wi-?fi|wlan|wireless|无线/.test(label)) score += 40;
+      else if (/ethernet|以太网|本地连接(?!\*)/.test(label)) score += 20;
+      if (/vethernet|wsl|docker|virtualbox|vmware|hyper-v|loopback|bluetooth|蓝牙/.test(label)) score -= 25;
+      if (/^192\.168\./.test(address)) score += 10;
+      else if (/^10\./.test(address)) score += 6;
+      else if (/^172\.(1[6-9]|2\d|3[01])\./.test(address)) score += 4;
+      found.push({ address, score });
+    }
+  }
+  found.sort((a, b) => b.score - a.score || a.address.localeCompare(b.address));
+  return [...new Set(found.map((item) => `http://${item.address}:${PORT}/`))];
+}
+
+function phoneShareInfo() {
+  const urls = phoneShareUrls();
+  return {
+    enabled: true,
+    code: ACCESS_CODE,
+    recommendedUrl: urls[0] ?? null,
+    urls,
+  };
 }
 
 async function main() {

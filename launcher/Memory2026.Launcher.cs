@@ -12,6 +12,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -481,6 +482,10 @@ namespace Memory2026Offline
         private bool _stopping;
         private bool _starting;
         private bool _closing;
+        private bool _phoneShareEnabled;
+        private string _phoneCode = "";
+        private string _phoneSecret = "";
+        private string _phoneShareUrl = "";
 
         private StatusDot _statusIcon;
         private Label _statusTitle;
@@ -494,6 +499,8 @@ namespace Memory2026Offline
         private ModernButton _folderButton;
         private ModernButton _restoreButton;
         private ModernButton _exitButton;
+        private ModernButton _phoneButton;
+        private ToolTip _phoneTip;
         private LinkLabel _logLink;
         private Label _versionLabel;
 
@@ -666,7 +673,7 @@ namespace Memory2026Offline
             _statusDetail.ForeColor = Hex(Muted);
             _statusDetail.BackColor = Color.White;
             _statusDetail.Location = new Point(50, 49);
-            _statusDetail.Size = new Size(806, 26);
+            _statusDetail.Size = new Size(626, 26);
             _statusPanel.Controls.Add(_statusDetail);
 
             _progress = new ActivityBar();
@@ -675,6 +682,15 @@ namespace Memory2026Offline
             _progress.BackColor = Color.White;
             _progress.Visible = false;
             _statusPanel.Controls.Add(_progress);
+
+            // 手机填写：开启时临时把编辑台开放给同一 WiFi 下的手机，关闭后立即收回。
+            _phoneButton = MakeButton("开启手机填写", 696, 28, 160, 38, false, true);
+            _phoneButton.Font = UiFont(9.2f, true);
+            _phoneButton.SurfaceColor = Color.White;
+            _phoneButton.Click += async delegate { await TogglePhoneShareAsync(); };
+            _statusPanel.Controls.Add(_phoneButton);
+            _phoneTip = new ToolTip();
+            _phoneTip.SetToolTip(_phoneButton, "同一个 WiFi 下，用手机扫码填写文字、上传照片和视频。");
 
             // 主操作：并排两个药丸形按钮。
             _editButton = MakeButton("打开编辑台，开始填写", 40, 328, 432, 54, true);
@@ -813,6 +829,11 @@ namespace Memory2026Offline
             _folderButton.Enabled = !_busy && !_stopping;
             _restoreButton.Enabled = idle;
             _exitButton.Enabled = true;
+            _phoneButton.Enabled = idle;
+            _phoneButton.Text = _phoneShareEnabled ? "关闭手机填写" : "开启手机填写";
+            _phoneButton.Primary = _phoneShareEnabled;
+            _phoneButton.SurfaceColor = Color.White;
+            _phoneButton.Invalidate();
             _editButton.Invalidate();
             _previewButton.Invalidate();
             _exportButton.Invalidate();
@@ -902,6 +923,7 @@ namespace Memory2026Offline
                 PickPorts(out editorPort, out sitePort);
                 _editorUrl = "http://127.0.0.1:" + editorPort + "/";
                 _siteUrl = "http://127.0.0.1:" + sitePort + "/";
+                _phoneShareUrl = _editorUrl + "phone-share";
                 bool rebuildPending = File.Exists(Path.Combine(_workspace, ".memory-rebuild-needed"));
                 StartServer(editorPort, sitePort);
                 if (rebuildPending)
@@ -923,7 +945,14 @@ namespace Memory2026Offline
                 }
                 _ready = true;
                 SetBusy(false);
-                SetStatus("已就绪 · 只在这台电脑上运行", "点下面“打开编辑台”开始填写；每次修改后请点各项的保存按钮。不需要联网，也不需要登录。", Hex(OkGreen));
+                if (_phoneShareEnabled)
+                {
+                    SetStatus("手机填写已开启 · 同一个 WiFi 可以填写", "临时口令 " + _phoneCode + " · 用完请点右侧“关闭手机填写”，或在电脑上退出工作台。", Hex(OkGreen));
+                }
+                else
+                {
+                    SetStatus("已就绪 · 只在这台电脑上运行", "点下面“打开编辑台”开始填写；同一个 WiFi 下，可用右侧“开启手机填写”传文字和照片。", Hex(OkGreen));
+                }
                 WriteState(true, _editorUrl, _siteUrl, "");
                 AppendLog("[启动器] 就绪：" + _editorUrl + " 预览：" + _siteUrl);
                 if (!_noBrowser) OpenBrowser(_editorUrl, "");
@@ -1006,7 +1035,8 @@ namespace Memory2026Offline
                 "PHOTOS_QUESTIONS", "PHOTOS_AUDIO_DIR", "PHOTOS_COVERS_DIR",
                 "PHOTOS_STANDALONE", "EDITOR_ACCESS_CODE", "EDITOR_SESSION_SECRET",
                 "EDITOR_TRUST_PROXY", "PHOTOS_AUTOBUILD", "STUDIO_REBUILD", "PREVIEW_HOST",
-                "PHOTOS_PORT", "PHOTOS_SITE_PORT", "EDITOR_HOST", "MEMORY_OFFLINE", "MEMORY_OFFLINE_HOST"
+                "PHOTOS_PORT", "PHOTOS_SITE_PORT", "EDITOR_HOST", "MEMORY_OFFLINE", "MEMORY_OFFLINE_HOST",
+                "EDITOR_PHONE_SHARE"
             };
             foreach (string name in names)
             {
@@ -1062,8 +1092,10 @@ namespace Memory2026Offline
             StripPhotoOverrides(info);
             info.EnvironmentVariables["PHOTOS_PORT"] = editorPort.ToString();
             info.EnvironmentVariables["PHOTOS_SITE_PORT"] = sitePort.ToString();
-            info.EnvironmentVariables["EDITOR_HOST"] = "127.0.0.1";
-            info.EnvironmentVariables["EDITOR_ACCESS_CODE"] = "";
+            info.EnvironmentVariables["EDITOR_HOST"] = _phoneShareEnabled ? "0.0.0.0" : "127.0.0.1";
+            info.EnvironmentVariables["EDITOR_ACCESS_CODE"] = _phoneShareEnabled ? _phoneCode : "";
+            info.EnvironmentVariables["EDITOR_SESSION_SECRET"] = _phoneShareEnabled ? _phoneSecret : "";
+            info.EnvironmentVariables["EDITOR_PHONE_SHARE"] = _phoneShareEnabled ? "1" : "0";
             info.EnvironmentVariables["PHOTOS_AUTOBUILD"] = "1";
             info.EnvironmentVariables["PHOTOS_STANDALONE"] = "0";
             info.EnvironmentVariables["MEMORY_OFFLINE"] = "1";
@@ -1097,7 +1129,8 @@ namespace Memory2026Offline
             p.BeginOutputReadLine();
             p.BeginErrorReadLine();
             _server = p;
-            AppendLog("[启动器] 已启动本地服务，编辑端口 " + editorPort + "，预览端口 " + sitePort + "。");
+            AppendLog("[启动器] 已启动本地服务，编辑端口 " + editorPort + "，预览端口 " + sitePort +
+                (_phoneShareEnabled ? "（手机填写临时开启，仅同一 WiFi）" : "（仅本机）") + "。");
         }
 
         private void WriteState(bool ready, string editorUrl, string siteUrl, string error)
@@ -1191,6 +1224,135 @@ namespace Memory2026Offline
         }
 
         // ------------------------------------------------------------------ 按钮动作
+        private static string GeneratePhoneCode()
+        {
+            const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            byte[] bytes = new byte[8];
+            using (RandomNumberGenerator rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                if (i == 4) builder.Append('-');
+                builder.Append(alphabet[bytes[i] % alphabet.Length]);
+            }
+            return builder.ToString();
+        }
+
+        private static string GeneratePhoneSecret()
+        {
+            byte[] bytes = new byte[32];
+            using (RandomNumberGenerator rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+            return Convert.ToBase64String(bytes);
+        }
+
+        private bool ConfirmPhoneShare(bool enabling)
+        {
+            string text;
+            if (enabling)
+            {
+                text = "开启手机填写后，同一个 WiFi 下的手机扫一下二维码，再输入电脑上的临时口令，就能进入编辑台填写文字、上传照片和视频。\n\n" +
+                    "· 手机传的内容直接保存在这台电脑上，不经过云端。\n" +
+                    "· 关闭手机填写或退出工作台后，手机上的链接立即失效。\n" +
+                    "· 开启期间，拿到二维码和口令的人可以修改你的内容，请不要发给不信任的人。\n\n" +
+                    "如果 Windows 防火墙第一次弹窗，请勾选“专用网络”并允许访问。\n\n要现在开启吗？";
+            }
+            else
+            {
+                text = "关闭后，手机上的页面会立刻断开，之前的口令、二维码和手机链接都会失效。\n\n要关闭手机填写吗？";
+            }
+            string caption = enabling ? "开启手机填写" : "关闭手机填写";
+            return MessageBox.Show(this, text, caption, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK;
+        }
+
+        private async Task TogglePhoneShareAsync()
+        {
+            if (_closing || _busy || _stopping || _starting || !_ready) return;
+            bool enabling = !_phoneShareEnabled;
+            if (!ConfirmPhoneShare(enabling)) return;
+
+            _ready = false;
+            SetBusy(true);
+            SetStatus(enabling ? "正在开启手机填写…" : "正在关闭手机填写…",
+                enabling ? "正在重启本地编辑台。开启后会打开二维码页，显示临时口令。" : "正在收回临时访问，几秒钟就好。",
+                Hex("#B79568"));
+            StopServerBestEffort();
+            if (_closing || IsDisposed) return;
+
+            Exception failure = null;
+            try
+            {
+                if (enabling)
+                {
+                    _phoneCode = GeneratePhoneCode();
+                    _phoneSecret = GeneratePhoneSecret();
+                }
+                else
+                {
+                    _phoneCode = "";
+                    _phoneSecret = "";
+                }
+                _phoneShareEnabled = enabling;
+
+                int editorPort;
+                int sitePort;
+                PickPorts(out editorPort, out sitePort);
+                _editorUrl = "http://127.0.0.1:" + editorPort + "/";
+                _siteUrl = "http://127.0.0.1:" + sitePort + "/";
+                _phoneShareUrl = _editorUrl + "phone-share";
+                StartServer(editorPort, sitePort);
+                await WaitForHttpAsync(_editorUrl + "api/state", 90000);
+                if (_closing) return;
+                await WaitForHttpAsync(_siteUrl, 45000);
+                if (_closing) return;
+
+                _ready = true;
+                SetBusy(false);
+                WriteState(true, _editorUrl, _siteUrl, "");
+                AppendLog("[启动器] 手机填写已" + (enabling ? "开启" : "关闭") + "。");
+                if (enabling)
+                {
+                    SetStatus("手机填写已开启 · 同一个 WiFi 可以填写", "临时口令 " + _phoneCode + " · 用完请点右侧“关闭手机填写”，或在电脑上退出工作台。", Hex(OkGreen));
+                    if (!_noBrowser) OpenBrowser(_phoneShareUrl, "");
+                }
+                else
+                {
+                    SetStatus("已就绪 · 只在这台电脑上运行", "手机填写已关闭，之前的口令、二维码和手机链接都已失效。", Hex(OkGreen));
+                    if (!_noBrowser) OpenBrowser(_editorUrl, "");
+                }
+            }
+            catch (Exception error)
+            {
+                failure = error;
+                Program.BootLog("切换手机填写失败：" + error);
+                AppendLog("[启动器错误] 切换手机填写失败：" + error);
+                if (_closing || IsDisposed) return;
+                string action = enabling ? "开启" : "关闭";
+                _phoneShareEnabled = false;
+                _phoneCode = "";
+                _phoneSecret = "";
+                _ready = false;
+                SetStatus("手机填写没有" + action + "成功", "正在恢复为普通本机模式，已保存的内容不会丢失。", Hex(ErrRed));
+                WriteState(false, _editorUrl ?? "", _siteUrl ?? "", error.Message);
+                try { StopServerBestEffort(); } catch { }
+            }
+
+            if (failure != null)
+            {
+                if (_closing || IsDisposed) return;
+                await StartAllAsync();
+                if (!_closing && !IsDisposed)
+                {
+                    string action = enabling ? "开启" : "关闭";
+                    ShowErrorDetail("手机填写没有" + action + "成功", failure.Message);
+                }
+            }
+            if (!_closing && !IsDisposed)
+            {
+                SetBusy(false);
+                UpdateButtons();
+            }
+        }
+
         private void OpenBrowser(string url, string missingMessage)
         {
             if (string.IsNullOrEmpty(url))
@@ -1215,7 +1377,14 @@ namespace Memory2026Offline
                 MessageBox.Show(this, "网页还没能更新成功。请先打开编辑台，点“重新生成网页”查看提示；已保存的文字和照片不会丢。", "年度记忆", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            SetStatus("已就绪 · 只在这台电脑上运行", "预览窗口会在浏览器里打开。", Hex(OkGreen));
+            if (_phoneShareEnabled)
+            {
+                SetStatus("手机填写已开启 · 同一个 WiFi 可以填写", "预览窗口会在浏览器里打开。用完请关闭手机填写，或在电脑上退出工作台。", Hex(OkGreen));
+            }
+            else
+            {
+                SetStatus("已就绪 · 只在这台电脑上运行", "预览窗口会在浏览器里打开。", Hex(OkGreen));
+            }
             OpenBrowser(_siteUrl, "预览还没有准备好。");
         }
 

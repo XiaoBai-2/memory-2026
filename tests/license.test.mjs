@@ -44,7 +44,12 @@ test("离线包的第三方提示把应用本身写成个人使用许可，而�
   const notice = builder.slice(start, end);
   assert.match(notice, /个人使用许可/);
   assert.match(notice, /仅供购买者本人使用/);
-  assert.doesNotMatch(notice, /许可：MIT/);
+  const qrStart = notice.indexOf('"二维码生成：');
+  assert.ok(qrStart > 0, "第三方提示应单列二维码生成库");
+  const appNotice = notice.slice(0, qrStart);
+  assert.doesNotMatch(appNotice, /许可：MIT/);
+  assert.match(notice.slice(qrStart), /qrcode-generator 2\.0\.4/);
+  assert.match(notice.slice(qrStart), /许可：MIT/);
 });
 
 test("商业服务授权单独说明，并与购买指南和 README 互相指向", () => {
